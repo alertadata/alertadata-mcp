@@ -1,8 +1,8 @@
-# Apindex: weekly public contract awards and winners (Apify)
+# Alertadata: weekly public contract awards and winners (Apify)
 
 ## Who won public contracts in your sector, every week
 
-Every Monday at 08:30 this workflow runs the **Apindex – Public Tenders & Awards API** actor on Apify for contract awards published in the last 7 days, keeps those with a company as winner, sorts them by value, adds them to a Google Sheet and e-mails you one weekly summary.
+Every Monday at 08:30 this workflow runs the **Alertadata – Public Tenders & Awards API** actor on Apify for contract awards published in the last 7 days, keeps those with a company as winner, sorts them by value, adds them to a Google Sheet and e-mails you one weekly summary.
 
 ### Setup
 1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.
@@ -33,10 +33,10 @@ JSON.stringify({
 ### Cost and filters
 - You pay Apify per record returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.
 - `soloConAdjudicatario: true` keeps only awards that name the winning company.
-- Data: [Apindex on Apify](https://apify.com/apindex/public-tenders-contracts-api) · https://getapindex.com
+- Data: [Alertadata on Apify](https://apify.com/apindex/public-tenders-contracts-api) · https://alertadata.com
 
 ## File
 
 - [`workflow.json`](workflow.json): import it in n8n (Workflows → Import from file, or paste it on the canvas).
 
-[All Apindex n8n templates](../README.md)
+[All Alertadata n8n templates](../README.md)

@@ -1,8 +1,8 @@
-# Apindex: this week's official economic calendar every Monday (Apify)
+# Alertadata: this week's official economic calendar every Monday (Apify)
 
 ## This week's official economic calendar, every Monday
 
-Every Monday at 07:30 this workflow runs the **Apindex – Economic Calendar API & Official Central Bank Rates** actor on Apify for the next 7 days, writes the scheduled releases and central bank events to a Google Sheet and e-mails you the week's agenda grouped by day.
+Every Monday at 07:30 this workflow runs the **Alertadata – Economic Calendar API & Official Central Bank Rates** actor on Apify for the next 7 days, writes the scheduled releases and central bank events to a Google Sheet and e-mails you the week's agenda grouped by day.
 
 ### Setup
 1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.
@@ -33,10 +33,10 @@ JSON.stringify({
 ### Cost and other datasets
 - You pay Apify per record returned; the first 10 records of every run are free. `maxItems` (default 100) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.
 - The same actor also serves `policy_rates`, `central_bank_meetings`, `indicators`, `yield_curves` and `fx_reference`: change `dataset` to use them.
-- Data: [Apindex on Apify](https://apify.com/apindex/official-economic-calendar-rates) · https://getapindex.com
+- Data: [Alertadata on Apify](https://apify.com/apindex/official-economic-calendar-rates) · https://alertadata.com
 
 ## File
 
 - [`workflow.json`](workflow.json): import it in n8n (Workflows → Import from file, or paste it on the canvas).
 
-[All Apindex n8n templates](../README.md)
+[All Alertadata n8n templates](../README.md)

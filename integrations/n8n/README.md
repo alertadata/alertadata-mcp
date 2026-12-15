@@ -1,6 +1,6 @@
-# Apindex n8n workflow templates
+# Alertadata n8n workflow templates
 
-Ready-made [n8n](https://n8n.io) workflows that use the official **Apify** node for n8n (`@apify/n8n-nodes-apify`) to run the Apindex actors on [Apify](https://apify.com/apindex). Each workflow runs on a schedule, formats the results, adds them to a Google Sheet and e-mails you one digest.
+Ready-made [n8n](https://n8n.io) workflows that use the official **Apify** node for n8n (`@apify/n8n-nodes-apify`) to run the Alertadata actors on [Apify](https://apify.com/apindex). Each workflow runs on a schedule, formats the results, adds them to a Google Sheet and e-mails you one digest.
 
 | Template | Actor on Apify | Schedule | What you get |
 | --- | --- | --- | --- |
@@ -26,11 +26,11 @@ Each workflow also includes these instructions as notes on the canvas.
 
 Apify bills the records returned by each run to your own Apify account; the first 10 records of every run are free. Every template caps the records per run (`maxResultados` or `maxItems`, 50 or 100 by default) and sets a maximum charge per run in the Apify node.
 
-## More Apindex data
+## More Alertadata data
 
-- All Apindex actors: https://apify.com/apindex
-- MCP server for AI assistants: https://getapindex.com/mcp
-- Website: https://getapindex.com
+- All Alertadata actors: https://apify.com/apindex
+- MCP server for AI assistants: https://alertadata.com/mcp
+- Website: https://alertadata.com
 
 ## License
 

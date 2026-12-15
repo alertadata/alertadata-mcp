@@ -1,8 +1,8 @@
-# Apindex: new public tenders in your sector every morning (Apify)
+# Alertadata: new public tenders in your sector every morning (Apify)
 
 ## New public tenders in your sector, every morning
 
-Every day at 08:00 this workflow runs the **Apindex – Public Tenders & Awards API** actor on Apify, keeps the tenders first detected since yesterday in your sector and countries, adds them to a Google Sheet and e-mails you one digest.
+Every day at 08:00 this workflow runs the **Alertadata – Public Tenders & Awards API** actor on Apify, keeps the tenders first detected since yesterday in your sector and countries, adds them to a Google Sheet and e-mails you one digest.
 
 ### Setup
 1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.
@@ -33,10 +33,10 @@ JSON.stringify({
 - You pay Apify per record returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.
 - `detectadosDesde` is set to yesterday, so each morning brings the tenders first detected since then.
 - Use `cpv` instead of `sectores` to filter by CPV code prefix (e.g. `72` for IT services).
-- Data: [Apindex on Apify](https://apify.com/apindex/public-tenders-contracts-api) · https://getapindex.com
+- Data: [Alertadata on Apify](https://apify.com/apindex/public-tenders-contracts-api) · https://alertadata.com
 
 ## File
 
 - [`workflow.json`](workflow.json): import it in n8n (Workflows → Import from file, or paste it on the canvas).
 
-[All Apindex n8n templates](../README.md)
+[All Alertadata n8n templates](../README.md)

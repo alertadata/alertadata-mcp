@@ -1,6 +1,6 @@
-# Apindex MCP server: usage examples
+# Alertadata MCP server: usage examples
 
-Endpoint: `https://getapindex.com/mcp` (remote, Streamable HTTP). See the [main README](../README.md) for client setup.
+Endpoint: `https://alertadata.com/mcp` (remote, Streamable HTTP). See the [main README](../README.md) for client setup.
 
 - Examples 1 and 2 use **free** tools (no token needed).
 - Examples 3 and 4 use **paid** tools. They need your own Apify API token, sent as `Authorization: Bearer <YOUR_APIFY_TOKEN>`. The first 10 records of every run are free. Use `limit` to cap how many records a run fetches and bills.
@@ -13,7 +13,7 @@ Each example shows a prompt you can give your assistant and the tool call it map
 
 ```json
 {
-  "name": "apindex_get_sample",
+  "name": "alertadata_get_sample",
   "arguments": {
     "sample": "jobs_spain",
     "limit": 5
@@ -21,19 +21,19 @@ Each example shows a prompt you can give your assistant and the tool call it map
 }
 ```
 
-Other free samples: `jobs_uk`, `jobs_us`, `jobs_latam`, `calendar`. List them with `apindex_list_samples`.
+Other free samples: `jobs_uk`, `jobs_us`, `jobs_latam`, `calendar`. List them with `alertadata_list_samples`.
 
 ## 2. Free: discover the datasets and their fields (no token)
 
-**Prompt:** "Which Apindex datasets are there, and what filters does the Spain jobs dataset accept?"
+**Prompt:** "Which Alertadata datasets are there, and what filters does the Spain jobs dataset accept?"
 
 ```json
-{ "name": "apindex_list_datasets", "arguments": {} }
+{ "name": "alertadata_list_datasets", "arguments": {} }
 ```
 
 ```json
 {
-  "name": "apindex_describe_dataset",
+  "name": "alertadata_describe_dataset",
   "arguments": { "dataset": "spain-jobs-api" }
 }
 ```
@@ -46,7 +46,7 @@ Step 1, count without downloading rows:
 
 ```json
 {
-  "name": "apindex_count_jobs",
+  "name": "alertadata_count_jobs",
   "arguments": {
     "dataset": "spain-jobs-api",
     "cities": ["Madrid"],
@@ -59,7 +59,7 @@ Step 2, fetch the rows:
 
 ```json
 {
-  "name": "apindex_search_jobs",
+  "name": "alertadata_search_jobs",
   "arguments": {
     "dataset": "spain-jobs-api",
     "cities": ["Madrid"],
@@ -78,7 +78,7 @@ For jobs across Spain and the EU, use `"dataset": "ofertas-empleo-espana-ue"`.
 
 ```json
 {
-  "name": "apindex_search_tenders",
+  "name": "alertadata_search_tenders",
   "arguments": {
     "dataset": "spain-public-tenders-api",
     "published_last_days": 7,
@@ -92,7 +92,7 @@ For jobs across Spain and the EU, use `"dataset": "ofertas-empleo-espana-ue"`.
 
 ```json
 {
-  "name": "apindex_search_calendar",
+  "name": "alertadata_search_calendar",
   "arguments": {
     "dataset": "official-economic-calendar-rates",
     "kind": "calendar",
@@ -103,4 +103,4 @@ For jobs across Spain and the EU, use `"dataset": "ofertas-empleo-espana-ue"`.
 }
 ```
 
-If a run does not finish within `wait_seconds`, the tool returns a run id. Check it with `apindex_get_run`, then page through the rows with `apindex_get_rows`.
+If a run does not finish within `wait_seconds`, the tool returns a run id. Check it with `alertadata_get_run`, then page through the rows with `alertadata_get_rows`.

@@ -1,9 +1,9 @@
 {
-  "name": "Apindex: new public tenders in your sector every morning (Apify)",
+  "name": "Alertadata: new public tenders in your sector every morning (Apify)",
   "nodes": [
     {
       "parameters": {
-        "content": "## New public tenders in your sector, every morning\n\nEvery day at 08:00 this workflow runs the **Apindex – Public Tenders & Awards API** actor on Apify, keeps the tenders first detected since yesterday in your sector and countries, adds them to a Google Sheet and e-mails you one digest.\n\n### Setup\n1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.\n2. Open the **Apify** node and select your **Apify API** credential (your own Apify API token, from Apify Console → Settings → API & Integrations).\n3. In the Apify node, edit the input: `sectores` (e.g. `tecnologia`, `construccion_ingenieria`, `salud`, `energia_agua`), `paises` (e.g. `ES`, `DE`, `FR`) and `maxResultados`.\n4. **Google Sheets**: select your credential and replace `YOUR_GOOGLE_SHEET_ID`.\n5. **Gmail**: select your credential and replace `YOUR_EMAIL_ADDRESS`.\n\nGoogle Sheets and Gmail are optional: delete the one you do not need.",
+        "content": "## New public tenders in your sector, every morning\n\nEvery day at 08:00 this workflow runs the **Alertadata – Public Tenders & Awards API** actor on Apify, keeps the tenders first detected since yesterday in your sector and countries, adds them to a Google Sheet and e-mails you one digest.\n\n### Setup\n1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.\n2. Open the **Apify** node and select your **Apify API** credential (your own Apify API token, from Apify Console → Settings → API & Integrations).\n3. In the Apify node, edit the input: `sectores` (e.g. `tecnologia`, `construccion_ingenieria`, `salud`, `energia_agua`), `paises` (e.g. `ES`, `DE`, `FR`) and `maxResultados`.\n4. **Google Sheets**: select your credential and replace `YOUR_GOOGLE_SHEET_ID`.\n5. **Gmail**: select your credential and replace `YOUR_EMAIL_ADDRESS`.\n\nGoogle Sheets and Gmail are optional: delete the one you do not need.",
         "height": 520,
         "width": 520
       },
@@ -18,7 +18,7 @@
     },
     {
       "parameters": {
-        "content": "### Cost and filters\n- You pay Apify per record returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.\n- `detectadosDesde` is set to yesterday, so each morning brings the tenders first detected since then.\n- Use `cpv` instead of `sectores` to filter by CPV code prefix (e.g. `72` for IT services).\n- Data: [Apindex on Apify](https://apify.com/apindex/public-tenders-contracts-api) · https://getapindex.com",
+        "content": "### Cost and filters\n- You pay Apify per record returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.\n- `detectadosDesde` is set to yesterday, so each morning brings the tenders first detected since then.\n- Use `cpv` instead of `sectores` to filter by CPV code prefix (e.g. `72` for IT services).\n- Data: [Alertadata on Apify](https://apify.com/apindex/public-tenders-contracts-api) · https://alertadata.com",
         "height": 300,
         "width": 460
       },
@@ -64,7 +64,7 @@
         "build": ""
       },
       "id": "17fc968f-4d41-4e3d-a8cf-b758be8f0883",
-      "name": "Apify – new tenders (Apindex)",
+      "name": "Apify – new tenders (Alertadata)",
       "type": "@apify/n8n-nodes-apify.apify",
       "typeVersion": 2,
       "position": [
@@ -133,7 +133,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "\nconst esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// One e-mail per morning with the new tenders (soonest deadline first).\nconst rows = $input.all().map((i) => i.json).filter((r) => r && r.title);\nif (!rows.length) return [];\nrows.sort((a, b) => String(a.submission_deadline || '9999').localeCompare(String(b.submission_deadline || '9999')));\nconst shown = rows.slice(0, 25);\nconst money = (r) => (r.estimated_value === '' ? '' : ' · ' + Number(r.estimated_value).toLocaleString('en-GB') + ' ' + esc(r.currency));\nconst items = shown.map((r) =>\n  '<li><a href=\"' + esc(r.url) + '\">' + esc(r.title) + '</a><br>' +\n  esc(r.contracting_authority) + (r.country ? ' (' + esc(r.country) + ')' : '') + money(r) +\n  (r.submission_deadline ? ' · deadline ' + esc(String(r.submission_deadline).slice(0, 10)) : '') + '</li>');\nconst more = rows.length > shown.length ? '<p>…and ' + (rows.length - shown.length) + ' more in your Google Sheet.</p>' : '';\nconst today = new Date().toISOString().slice(0, 10);\nreturn [{ json: {\n  count: rows.length,\n  subject: rows.length + ' new public tender(s) for your sector – ' + today,\n  html: '<p><strong>' + rows.length + ' new public tender(s)</strong> matching your filters:</p><ol>' + items.join('') + '</ol>' + more +\n        '<p style=\"color:#777;font-size:12px\">Data: Apindex public tenders on Apify.</p>',\n} }];"
+        "jsCode": "\nconst esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// One e-mail per morning with the new tenders (soonest deadline first).\nconst rows = $input.all().map((i) => i.json).filter((r) => r && r.title);\nif (!rows.length) return [];\nrows.sort((a, b) => String(a.submission_deadline || '9999').localeCompare(String(b.submission_deadline || '9999')));\nconst shown = rows.slice(0, 25);\nconst money = (r) => (r.estimated_value === '' ? '' : ' · ' + Number(r.estimated_value).toLocaleString('en-GB') + ' ' + esc(r.currency));\nconst items = shown.map((r) =>\n  '<li><a href=\"' + esc(r.url) + '\">' + esc(r.title) + '</a><br>' +\n  esc(r.contracting_authority) + (r.country ? ' (' + esc(r.country) + ')' : '') + money(r) +\n  (r.submission_deadline ? ' · deadline ' + esc(String(r.submission_deadline).slice(0, 10)) : '') + '</li>');\nconst more = rows.length > shown.length ? '<p>…and ' + (rows.length - shown.length) + ' more in your Google Sheet.</p>' : '';\nconst today = new Date().toISOString().slice(0, 10);\nreturn [{ json: {\n  count: rows.length,\n  subject: rows.length + ' new public tender(s) for your sector – ' + today,\n  html: '<p><strong>' + rows.length + ' new public tender(s)</strong> matching your filters:</p><ol>' + items.join('') + '</ol>' + more +\n        '<p style=\"color:#777;font-size:12px\">Data: Alertadata public tenders on Apify.</p>',\n} }];"
       },
       "id": "cd0718ec-411d-4220-a037-20f80d8c882a",
       "name": "Build e-mail digest",
@@ -175,14 +175,14 @@
       "main": [
         [
           {
-            "node": "Apify – new tenders (Apindex)",
+            "node": "Apify – new tenders (Alertadata)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Apify – new tenders (Apindex)": {
+    "Apify – new tenders (Alertadata)": {
       "main": [
         [
           {

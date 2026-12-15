@@ -1,9 +1,9 @@
 {
-  "name": "Apindex: weekly public contract awards and winners (Apify)",
+  "name": "Alertadata: weekly public contract awards and winners (Apify)",
   "nodes": [
     {
       "parameters": {
-        "content": "## Who won public contracts in your sector, every week\n\nEvery Monday at 08:30 this workflow runs the **Apindex – Public Tenders & Awards API** actor on Apify for contract awards published in the last 7 days, keeps those with a company as winner, sorts them by value, adds them to a Google Sheet and e-mails you one weekly summary.\n\n### Setup\n1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.\n2. Open the **Apify** node and select your **Apify API** credential (your own Apify API token, from Apify Console → Settings → API & Integrations).\n3. In the Apify node, edit the input: `sectores`, `paises`, `importeMin` (minimum value) and `maxResultados`. Add `adjudicatario` to follow one company.\n4. **Google Sheets**: select your credential and replace `YOUR_GOOGLE_SHEET_ID`.\n5. **Gmail**: select your credential and replace `YOUR_EMAIL_ADDRESS`.\n\nGoogle Sheets and Gmail are optional: delete the one you do not need.",
+        "content": "## Who won public contracts in your sector, every week\n\nEvery Monday at 08:30 this workflow runs the **Alertadata – Public Tenders & Awards API** actor on Apify for contract awards published in the last 7 days, keeps those with a company as winner, sorts them by value, adds them to a Google Sheet and e-mails you one weekly summary.\n\n### Setup\n1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.\n2. Open the **Apify** node and select your **Apify API** credential (your own Apify API token, from Apify Console → Settings → API & Integrations).\n3. In the Apify node, edit the input: `sectores`, `paises`, `importeMin` (minimum value) and `maxResultados`. Add `adjudicatario` to follow one company.\n4. **Google Sheets**: select your credential and replace `YOUR_GOOGLE_SHEET_ID`.\n5. **Gmail**: select your credential and replace `YOUR_EMAIL_ADDRESS`.\n\nGoogle Sheets and Gmail are optional: delete the one you do not need.",
         "height": 540,
         "width": 520
       },
@@ -18,7 +18,7 @@
     },
     {
       "parameters": {
-        "content": "### Cost and filters\n- You pay Apify per record returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.\n- `soloConAdjudicatario: true` keeps only awards that name the winning company.\n- Data: [Apindex on Apify](https://apify.com/apindex/public-tenders-contracts-api) · https://getapindex.com",
+        "content": "### Cost and filters\n- You pay Apify per record returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.\n- `soloConAdjudicatario: true` keeps only awards that name the winning company.\n- Data: [Alertadata on Apify](https://apify.com/apindex/public-tenders-contracts-api) · https://alertadata.com",
         "height": 280,
         "width": 460
       },
@@ -64,7 +64,7 @@
         "build": ""
       },
       "id": "9e9fd273-c8a3-48c7-af6a-a97405baac9a",
-      "name": "Apify – contract awards (Apindex)",
+      "name": "Apify – contract awards (Alertadata)",
       "type": "@apify/n8n-nodes-apify.apify",
       "typeVersion": 2,
       "position": [
@@ -133,7 +133,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "\nconst esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// One e-mail per week with the largest contract awards.\nconst rows = $input.all().map((i) => i.json).filter((r) => r && r.title);\nif (!rows.length) return [];\nconst shown = rows.slice(0, 25);\nconst items = shown.map((r) =>\n  '<li><a href=\"' + esc(r.url) + '\">' + esc(r.title) + '</a><br>Winner: ' + esc(r.winner || 'n/a') +\n  ' · ' + esc(r.contracting_authority) + (r.country ? ' (' + esc(r.country) + ')' : '') +\n  (r.award_value === '' ? '' : ' · ' + Number(r.award_value).toLocaleString('en-GB') + ' ' + esc(r.currency)) + '</li>');\nconst more = rows.length > shown.length ? '<p>…and ' + (rows.length - shown.length) + ' more in your Google Sheet.</p>' : '';\nconst today = new Date().toISOString().slice(0, 10);\nreturn [{ json: {\n  count: rows.length,\n  subject: rows.length + ' public contract award(s) in the last 7 days – ' + today,\n  html: '<p><strong>' + rows.length + ' public contract award(s)</strong> in the last 7 days matching your filters, largest first:</p><ol>' + items.join('') + '</ol>' + more +\n        '<p style=\"color:#777;font-size:12px\">Data: Apindex public tenders and contract awards on Apify.</p>',\n} }];"
+        "jsCode": "\nconst esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// One e-mail per week with the largest contract awards.\nconst rows = $input.all().map((i) => i.json).filter((r) => r && r.title);\nif (!rows.length) return [];\nconst shown = rows.slice(0, 25);\nconst items = shown.map((r) =>\n  '<li><a href=\"' + esc(r.url) + '\">' + esc(r.title) + '</a><br>Winner: ' + esc(r.winner || 'n/a') +\n  ' · ' + esc(r.contracting_authority) + (r.country ? ' (' + esc(r.country) + ')' : '') +\n  (r.award_value === '' ? '' : ' · ' + Number(r.award_value).toLocaleString('en-GB') + ' ' + esc(r.currency)) + '</li>');\nconst more = rows.length > shown.length ? '<p>…and ' + (rows.length - shown.length) + ' more in your Google Sheet.</p>' : '';\nconst today = new Date().toISOString().slice(0, 10);\nreturn [{ json: {\n  count: rows.length,\n  subject: rows.length + ' public contract award(s) in the last 7 days – ' + today,\n  html: '<p><strong>' + rows.length + ' public contract award(s)</strong> in the last 7 days matching your filters, largest first:</p><ol>' + items.join('') + '</ol>' + more +\n        '<p style=\"color:#777;font-size:12px\">Data: Alertadata public tenders and contract awards on Apify.</p>',\n} }];"
       },
       "id": "5a76696a-edb7-45fc-a5ae-68b4784e0677",
       "name": "Build weekly e-mail",
@@ -175,14 +175,14 @@
       "main": [
         [
           {
-            "node": "Apify – contract awards (Apindex)",
+            "node": "Apify – contract awards (Alertadata)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Apify – contract awards (Apindex)": {
+    "Apify – contract awards (Alertadata)": {
       "main": [
         [
           {

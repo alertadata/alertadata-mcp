@@ -1,9 +1,9 @@
 {
-  "cloudEndpoint": "https://getapindex.com/mcp",
+  "cloudEndpoint": "https://alertadata.com/mcp",
   "description": "Remote MCP server for job postings from employer career pages, public tenders and contract awards, and official economic calendar and rates.",
-  "homepage": "https://getapindex.com/",
+  "homepage": "https://alertadata.com/",
   "identifier": "apindex-mcp",
-  "name": "Apindex: job postings, public tenders and official economic calendar",
+  "name": "Alertadata: job postings, public tenders and official economic calendar",
   "prompts": [],
   "resources": [],
   "tags": [
@@ -17,9 +17,9 @@
   ],
   "tools": [
     {
-      "name": "apindex_list_datasets",
-      "title": "List Apindex datasets",
-      "description": "FREE PREVIEW (no token needed). List the Apindex datasets (job postings, public tenders and contract awards, official economic calendar) with price per record, record-count summary and data cut-off. Free, no token needed. Start here.",
+      "name": "alertadata_list_datasets",
+      "title": "List Alertadata datasets",
+      "description": "FREE PREVIEW (no token needed). List the Alertadata datasets (job postings, public tenders and contract awards, official economic calendar) with price per record, record-count summary and data cut-off. Free, no token needed. Start here.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -108,7 +108,7 @@
       }
     },
     {
-      "name": "apindex_describe_dataset",
+      "name": "alertadata_describe_dataset",
       "title": "Describe a dataset",
       "description": "FREE PREVIEW (no token needed). Input filters, typed output fields (names, types, descriptions), pricing, freshness rules and copy-paste examples (cURL, Python, LangChain, n8n, MCP) for one dataset. Free, no token needed. Call it before searching.",
       "inputSchema": {
@@ -116,7 +116,7 @@
         "properties": {
           "dataset": {
             "type": "string",
-            "description": "Dataset id from apindex_list_datasets."
+            "description": "Dataset id from alertadata_list_datasets."
           }
         },
         "required": [
@@ -200,7 +200,7 @@
       }
     },
     {
-      "name": "apindex_sample_rows",
+      "name": "alertadata_sample_rows",
       "title": "Free sample rows",
       "description": "FREE PREVIEW (no token needed). Return rows from the free, fresh public samples (300 random job postings per region from the 9 Dec 2026 index; 671 official calendar events). Paginated with offset/limit. Free, no token needed. For other datasets, use a count/search tool with limit <= 10 (first 10 records of every run are free).",
       "inputSchema": {
@@ -256,7 +256,7 @@
             "items": {
               "type": "object",
               "additionalProperties": true,
-              "description": "One record. Field names and types: see apindex_describe_dataset (output_fields)."
+              "description": "One record. Field names and types: see alertadata_describe_dataset (output_fields)."
             }
           },
           "next_offset": {
@@ -288,9 +288,9 @@
       }
     },
     {
-      "name": "apindex_list_samples",
+      "name": "alertadata_list_samples",
       "title": "List free samples",
-      "description": "FREE PREVIEW (no token needed). List the free public samples available through this server (job postings for Spain, UK, US and Latin America; official economic calendar), with row counts, the data date and the download and REST URLs. Then read rows with apindex_get_sample. Free, no token needed.",
+      "description": "FREE PREVIEW (no token needed). List the free public samples available through this server (job postings for Spain, UK, US and Latin America; official economic calendar), with row counts, the data date and the download and REST URLs. Then read rows with alertadata_get_sample. Free, no token needed.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -351,9 +351,9 @@
       }
     },
     {
-      "name": "apindex_get_sample",
+      "name": "alertadata_get_sample",
       "title": "Get free sample rows",
-      "description": "FREE PREVIEW (no token needed). Return rows from one free public sample (same data as GET /api/v1/samples/{sample}). Choose the sample with apindex_list_samples. Paginated with offset and limit (max 50 rows per call); optional text filter. Free, no token needed.",
+      "description": "FREE PREVIEW (no token needed). Return rows from one free public sample (same data as GET /api/v1/samples/{sample}). Choose the sample with alertadata_list_samples. Paginated with offset and limit (max 50 rows per call); optional text filter. Free, no token needed.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -366,7 +366,7 @@
               "jobs_latam",
               "calendar"
             ],
-            "description": "Which sample (from apindex_list_samples)."
+            "description": "Which sample (from alertadata_list_samples)."
           },
           "offset": {
             "type": "integer",
@@ -408,7 +408,7 @@
             "items": {
               "type": "object",
               "additionalProperties": true,
-              "description": "One record. Field names and types: see apindex_describe_dataset (output_fields)."
+              "description": "One record. Field names and types: see alertadata_describe_dataset (output_fields)."
             }
           },
           "next_offset": {
@@ -440,15 +440,15 @@
       }
     },
     {
-      "name": "apindex_count_jobs",
+      "name": "alertadata_count_jobs",
       "title": "Count jobs",
-      "description": "FULL DATA (paid). Count how many open job postings taken directly from employer career pages (not LinkedIn/Indeed) match your filters WITHOUT downloading rows (runs the dataset with a limit of 1 and reads the run summary). Use it before apindex_search_jobs. Needs your own Apify token (Authorization: Bearer ...). The record limit is 1, so it is covered by the 10 free records of the run.",
+      "description": "FULL DATA (paid). Count how many open job postings taken directly from employer career pages (not LinkedIn/Indeed) match your filters WITHOUT downloading rows (runs the dataset with a limit of 1 and reads the run summary). Use it before alertadata_search_jobs. Needs your own Apify token (Authorization: Bearer ...). The record limit is 1, so it is covered by the 10 free records of the run.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "dataset": {
             "type": "string",
-            "description": "Dataset id from apindex_list_datasets (topic jobs)."
+            "description": "Dataset id from alertadata_list_datasets (topic jobs)."
           },
           "countries": {
             "type": "array",
@@ -677,7 +677,7 @@
             "minimum": 5,
             "maximum": 55,
             "default": 50,
-            "description": "How long to wait for the run before returning a run_id to poll with apindex_get_run."
+            "description": "How long to wait for the run before returning a run_id to poll with alertadata_get_run."
           }
         },
         "required": [
@@ -774,15 +774,15 @@
       }
     },
     {
-      "name": "apindex_search_jobs",
+      "name": "alertadata_search_jobs",
       "title": "Search jobs",
-      "description": "FULL DATA (paid). Fetch open job postings taken directly from employer career pages (not LinkedIn/Indeed). Runs the Apify actor with your filters and returns the first rows inline plus a dataset_id for paging (apindex_get_rows). Records are billed to your Apify account (price per record: apindex_describe_dataset; first 10 of each run free). Count first with apindex_count_jobs. Needs your own Apify token. Live APIs on Apify (pay per record, first 10 records of every run free): jobs https://apify.com/apindex/ofertas-empleo-espana-ue, public tenders https://apify.com/apindex/public-tenders-contracts-api, economic calendar https://apify.com/apindex/official-economic-calendar-rates. Downloadable files on Gumroad: https://apindex.gumroad.com. Without a token this tool returns these purchase links instead of an error.",
+      "description": "FULL DATA (paid). Fetch open job postings taken directly from employer career pages (not LinkedIn/Indeed). Runs the Apify actor with your filters and returns the first rows inline plus a dataset_id for paging (alertadata_get_rows). Records are billed to your Apify account (price per record: alertadata_describe_dataset; first 10 of each run free). Count first with alertadata_count_jobs. Needs your own Apify token. Live APIs on Apify (pay per record, first 10 records of every run free): jobs https://apify.com/apindex/ofertas-empleo-espana-ue, public tenders https://apify.com/apindex/public-tenders-contracts-api, economic calendar https://apify.com/apindex/official-economic-calendar-rates. Downloadable files on Gumroad: https://apindex.gumroad.com. Without a token this tool returns these purchase links instead of an error.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "dataset": {
             "type": "string",
-            "description": "Dataset id from apindex_list_datasets (topic jobs)."
+            "description": "Dataset id from alertadata_list_datasets (topic jobs)."
           },
           "countries": {
             "type": "array",
@@ -1004,14 +1004,14 @@
             "minimum": 1,
             "maximum": 5000,
             "default": 20,
-            "description": "Maximum records the run fetches and BILLS (price per record in apindex_describe_dataset; the first 10 of every run are free). Rows beyond page_size stay in the run dataset: read them with apindex_get_rows."
+            "description": "Maximum records the run fetches and BILLS (price per record in alertadata_describe_dataset; the first 10 of every run are free). Rows beyond page_size stay in the run dataset: read them with alertadata_get_rows."
           },
           "page_size": {
             "type": "integer",
             "minimum": 1,
             "maximum": 50,
             "default": 20,
-            "description": "How many rows to return inline (the rest are read with apindex_get_rows)."
+            "description": "How many rows to return inline (the rest are read with alertadata_get_rows)."
           },
           "fields": {
             "type": "array",
@@ -1035,7 +1035,7 @@
             "minimum": 5,
             "maximum": 55,
             "default": 50,
-            "description": "How long to wait for the run before returning a run_id to poll with apindex_get_run."
+            "description": "How long to wait for the run before returning a run_id to poll with alertadata_get_run."
           }
         },
         "required": [
@@ -1076,7 +1076,7 @@
             "items": {
               "type": "object",
               "additionalProperties": true,
-              "description": "One record. Field names and types: see apindex_describe_dataset (output_fields)."
+              "description": "One record. Field names and types: see alertadata_describe_dataset (output_fields)."
             }
           },
           "rows_returned": {
@@ -1100,7 +1100,7 @@
               "integer",
               "null"
             ],
-            "description": "Pass to apindex_get_rows to read the next rows of the run dataset."
+            "description": "Pass to alertadata_get_rows to read the next rows of the run dataset."
           },
           "data_as_of": {
             "type": [
@@ -1147,15 +1147,15 @@
       }
     },
     {
-      "name": "apindex_count_tenders",
+      "name": "alertadata_count_tenders",
       "title": "Count public tenders",
-      "description": "FULL DATA (paid). Count how many public tenders and contract awards from official procurement portals match your filters WITHOUT downloading rows (runs the dataset with a limit of 1 and reads the run summary). Use it before apindex_search_tenders. Needs your own Apify token (Authorization: Bearer ...). The record limit is 1, so it is covered by the 10 free records of the run.",
+      "description": "FULL DATA (paid). Count how many public tenders and contract awards from official procurement portals match your filters WITHOUT downloading rows (runs the dataset with a limit of 1 and reads the run summary). Use it before alertadata_search_tenders. Needs your own Apify token (Authorization: Bearer ...). The record limit is 1, so it is covered by the 10 free records of the run.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "dataset": {
             "type": "string",
-            "description": "Dataset id from apindex_list_datasets (topic tenders)."
+            "description": "Dataset id from alertadata_list_datasets (topic tenders)."
           },
           "record_types": {
             "type": "array",
@@ -1367,7 +1367,7 @@
             "minimum": 5,
             "maximum": 55,
             "default": 50,
-            "description": "How long to wait for the run before returning a run_id to poll with apindex_get_run."
+            "description": "How long to wait for the run before returning a run_id to poll with alertadata_get_run."
           }
         },
         "required": [
@@ -1464,15 +1464,15 @@
       }
     },
     {
-      "name": "apindex_search_tenders",
+      "name": "alertadata_search_tenders",
       "title": "Search public tenders",
-      "description": "FULL DATA (paid). Fetch public tenders and contract awards from official procurement portals. Runs the Apify actor with your filters and returns the first rows inline plus a dataset_id for paging (apindex_get_rows). Records are billed to your Apify account (price per record: apindex_describe_dataset; first 10 of each run free). Count first with apindex_count_tenders. Needs your own Apify token. Live APIs on Apify (pay per record, first 10 records of every run free): jobs https://apify.com/apindex/ofertas-empleo-espana-ue, public tenders https://apify.com/apindex/public-tenders-contracts-api, economic calendar https://apify.com/apindex/official-economic-calendar-rates. Downloadable files on Gumroad: https://apindex.gumroad.com. Without a token this tool returns these purchase links instead of an error.",
+      "description": "FULL DATA (paid). Fetch public tenders and contract awards from official procurement portals. Runs the Apify actor with your filters and returns the first rows inline plus a dataset_id for paging (alertadata_get_rows). Records are billed to your Apify account (price per record: alertadata_describe_dataset; first 10 of each run free). Count first with alertadata_count_tenders. Needs your own Apify token. Live APIs on Apify (pay per record, first 10 records of every run free): jobs https://apify.com/apindex/ofertas-empleo-espana-ue, public tenders https://apify.com/apindex/public-tenders-contracts-api, economic calendar https://apify.com/apindex/official-economic-calendar-rates. Downloadable files on Gumroad: https://apindex.gumroad.com. Without a token this tool returns these purchase links instead of an error.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "dataset": {
             "type": "string",
-            "description": "Dataset id from apindex_list_datasets (topic tenders)."
+            "description": "Dataset id from alertadata_list_datasets (topic tenders)."
           },
           "record_types": {
             "type": "array",
@@ -1677,14 +1677,14 @@
             "minimum": 1,
             "maximum": 5000,
             "default": 20,
-            "description": "Maximum records the run fetches and BILLS (price per record in apindex_describe_dataset; the first 10 of every run are free). Rows beyond page_size stay in the run dataset: read them with apindex_get_rows."
+            "description": "Maximum records the run fetches and BILLS (price per record in alertadata_describe_dataset; the first 10 of every run are free). Rows beyond page_size stay in the run dataset: read them with alertadata_get_rows."
           },
           "page_size": {
             "type": "integer",
             "minimum": 1,
             "maximum": 50,
             "default": 20,
-            "description": "How many rows to return inline (the rest are read with apindex_get_rows)."
+            "description": "How many rows to return inline (the rest are read with alertadata_get_rows)."
           },
           "fields": {
             "type": "array",
@@ -1708,7 +1708,7 @@
             "minimum": 5,
             "maximum": 55,
             "default": 50,
-            "description": "How long to wait for the run before returning a run_id to poll with apindex_get_run."
+            "description": "How long to wait for the run before returning a run_id to poll with alertadata_get_run."
           }
         },
         "required": [
@@ -1749,7 +1749,7 @@
             "items": {
               "type": "object",
               "additionalProperties": true,
-              "description": "One record. Field names and types: see apindex_describe_dataset (output_fields)."
+              "description": "One record. Field names and types: see alertadata_describe_dataset (output_fields)."
             }
           },
           "rows_returned": {
@@ -1773,7 +1773,7 @@
               "integer",
               "null"
             ],
-            "description": "Pass to apindex_get_rows to read the next rows of the run dataset."
+            "description": "Pass to alertadata_get_rows to read the next rows of the run dataset."
           },
           "data_as_of": {
             "type": [
@@ -1820,15 +1820,15 @@
       }
     },
     {
-      "name": "apindex_count_calendar",
+      "name": "alertadata_count_calendar",
       "title": "Count economic calendar",
-      "description": "FULL DATA (paid). Count how many official economic calendar, central bank rates, indicators, yield curves and FX reference rates match your filters WITHOUT downloading rows (runs the dataset with a limit of 1 and reads the run summary). Use it before apindex_search_calendar. Needs your own Apify token (Authorization: Bearer ...). The record limit is 1, so it is covered by the 10 free records of the run. Note: the calendar summary may not expose the total; then matches is null.",
+      "description": "FULL DATA (paid). Count how many official economic calendar, central bank rates, indicators, yield curves and FX reference rates match your filters WITHOUT downloading rows (runs the dataset with a limit of 1 and reads the run summary). Use it before alertadata_search_calendar. Needs your own Apify token (Authorization: Bearer ...). The record limit is 1, so it is covered by the 10 free records of the run. Note: the calendar summary may not expose the total; then matches is null.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "dataset": {
             "type": "string",
-            "description": "Dataset id from apindex_list_datasets (topic calendar)."
+            "description": "Dataset id from alertadata_list_datasets (topic calendar)."
           },
           "kind": {
             "type": "string",
@@ -1944,7 +1944,7 @@
             "minimum": 5,
             "maximum": 55,
             "default": 50,
-            "description": "How long to wait for the run before returning a run_id to poll with apindex_get_run."
+            "description": "How long to wait for the run before returning a run_id to poll with alertadata_get_run."
           }
         },
         "required": [
@@ -2041,15 +2041,15 @@
       }
     },
     {
-      "name": "apindex_search_calendar",
+      "name": "alertadata_search_calendar",
       "title": "Search economic calendar",
-      "description": "FULL DATA (paid). Fetch official economic calendar, central bank rates, indicators, yield curves and FX reference rates. Runs the Apify actor with your filters and returns the first rows inline plus a dataset_id for paging (apindex_get_rows). Records are billed to your Apify account (price per record: apindex_describe_dataset; first 10 of each run free). Count first with apindex_count_calendar. Needs your own Apify token. Live APIs on Apify (pay per record, first 10 records of every run free): jobs https://apify.com/apindex/ofertas-empleo-espana-ue, public tenders https://apify.com/apindex/public-tenders-contracts-api, economic calendar https://apify.com/apindex/official-economic-calendar-rates. Downloadable files on Gumroad: https://apindex.gumroad.com. Without a token this tool returns these purchase links instead of an error.",
+      "description": "FULL DATA (paid). Fetch official economic calendar, central bank rates, indicators, yield curves and FX reference rates. Runs the Apify actor with your filters and returns the first rows inline plus a dataset_id for paging (alertadata_get_rows). Records are billed to your Apify account (price per record: alertadata_describe_dataset; first 10 of each run free). Count first with alertadata_count_calendar. Needs your own Apify token. Live APIs on Apify (pay per record, first 10 records of every run free): jobs https://apify.com/apindex/ofertas-empleo-espana-ue, public tenders https://apify.com/apindex/public-tenders-contracts-api, economic calendar https://apify.com/apindex/official-economic-calendar-rates. Downloadable files on Gumroad: https://apindex.gumroad.com. Without a token this tool returns these purchase links instead of an error.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "dataset": {
             "type": "string",
-            "description": "Dataset id from apindex_list_datasets (topic calendar)."
+            "description": "Dataset id from alertadata_list_datasets (topic calendar)."
           },
           "kind": {
             "type": "string",
@@ -2158,14 +2158,14 @@
             "minimum": 1,
             "maximum": 5000,
             "default": 20,
-            "description": "Maximum records the run fetches and BILLS (price per record in apindex_describe_dataset; the first 10 of every run are free). Rows beyond page_size stay in the run dataset: read them with apindex_get_rows."
+            "description": "Maximum records the run fetches and BILLS (price per record in alertadata_describe_dataset; the first 10 of every run are free). Rows beyond page_size stay in the run dataset: read them with alertadata_get_rows."
           },
           "page_size": {
             "type": "integer",
             "minimum": 1,
             "maximum": 50,
             "default": 20,
-            "description": "How many rows to return inline (the rest are read with apindex_get_rows)."
+            "description": "How many rows to return inline (the rest are read with alertadata_get_rows)."
           },
           "fields": {
             "type": "array",
@@ -2189,7 +2189,7 @@
             "minimum": 5,
             "maximum": 55,
             "default": 50,
-            "description": "How long to wait for the run before returning a run_id to poll with apindex_get_run."
+            "description": "How long to wait for the run before returning a run_id to poll with alertadata_get_run."
           }
         },
         "required": [
@@ -2230,7 +2230,7 @@
             "items": {
               "type": "object",
               "additionalProperties": true,
-              "description": "One record. Field names and types: see apindex_describe_dataset (output_fields)."
+              "description": "One record. Field names and types: see alertadata_describe_dataset (output_fields)."
             }
           },
           "rows_returned": {
@@ -2254,7 +2254,7 @@
               "integer",
               "null"
             ],
-            "description": "Pass to apindex_get_rows to read the next rows of the run dataset."
+            "description": "Pass to alertadata_get_rows to read the next rows of the run dataset."
           },
           "data_as_of": {
             "type": [
@@ -2301,9 +2301,9 @@
       }
     },
     {
-      "name": "apindex_get_run",
+      "name": "alertadata_get_run",
       "title": "Check a run",
-      "description": "PAID (reads runs already made with your Apify token). Check an Apindex run started by a search/count tool that did not finish within wait_seconds. Returns the status and, when finished, the summary and first rows. Needs your Apify token.",
+      "description": "PAID (reads runs already made with your Apify token). Check an Alertadata run started by a search/count tool that did not finish within wait_seconds. Returns the status and, when finished, the summary and first rows. Needs your Apify token.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2372,7 +2372,7 @@
             "items": {
               "type": "object",
               "additionalProperties": true,
-              "description": "One record. Field names and types: see apindex_describe_dataset (output_fields)."
+              "description": "One record. Field names and types: see alertadata_describe_dataset (output_fields)."
             }
           },
           "rows_returned": {
@@ -2396,7 +2396,7 @@
               "integer",
               "null"
             ],
-            "description": "Pass to apindex_get_rows to read the next rows of the run dataset."
+            "description": "Pass to alertadata_get_rows to read the next rows of the run dataset."
           },
           "data_as_of": {
             "type": [
@@ -2442,7 +2442,7 @@
       }
     },
     {
-      "name": "apindex_get_rows",
+      "name": "alertadata_get_rows",
       "title": "Read rows of a run dataset",
       "description": "PAID (reads runs already made with your Apify token). Page through the rows a finished run already fetched (offset/limit). Reading is free: records were billed when the run produced them. Needs your Apify token.",
       "inputSchema": {
@@ -2492,7 +2492,7 @@
             "items": {
               "type": "object",
               "additionalProperties": true,
-              "description": "One record. Field names and types: see apindex_describe_dataset (output_fields)."
+              "description": "One record. Field names and types: see alertadata_describe_dataset (output_fields)."
             }
           },
           "rows_returned": {

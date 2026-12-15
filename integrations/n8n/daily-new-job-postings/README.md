@@ -1,8 +1,8 @@
-# Apindex: new job postings every morning (Apify)
+# Alertadata: new job postings every morning (Apify)
 
 ## New job postings for your search, every morning
 
-Every day at 08:00 this workflow runs the **Apindex – Job Postings API** actor on Apify in `nuevas` mode, which returns only the postings first seen in the last 24 hours, so a daily schedule brings no duplicates. It adds them to a Google Sheet and e-mails you one digest.
+Every day at 08:00 this workflow runs the **Alertadata – Job Postings API** actor on Apify in `nuevas` mode, which returns only the postings first seen in the last 24 hours, so a daily schedule brings no duplicates. It adds them to a Google Sheet and e-mails you one digest.
 
 Job postings come directly from employer career pages (Greenhouse, Lever, Ashby, Workable and similar).
 
@@ -33,10 +33,10 @@ JSON.stringify({
 - You pay Apify per job returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.
 - `ventanaHoras: 24` matches a daily schedule. For a weekly schedule use `168`.
 - For Spain only you can also use the actor `apindex~spain-jobs-api` (same inputs, without `paises`).
-- Data: [Apindex on Apify](https://apify.com/apindex/ofertas-empleo-espana-ue) · https://getapindex.com
+- Data: [Alertadata on Apify](https://apify.com/apindex/ofertas-empleo-espana-ue) · https://alertadata.com
 
 ## File
 
 - [`workflow.json`](workflow.json): import it in n8n (Workflows → Import from file, or paste it on the canvas).
 
-[All Apindex n8n templates](../README.md)
+[All Alertadata n8n templates](../README.md)
