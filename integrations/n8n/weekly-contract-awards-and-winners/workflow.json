@@ -1,0 +1,238 @@
+{
+  "name": "Apindex: weekly public contract awards and winners (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Who won public contracts in your sector, every week\n\nEvery Monday at 08:30 this workflow runs the **Apindex – Public Tenders & Awards API** actor on Apify for contract awards published in the last 7 days, keeps those with a company as winner, sorts them by value, adds them to a Google Sheet and e-mails you one weekly summary.\n\n### Setup\n1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.\n2. Open the **Apify** node and select your **Apify API** credential (your own Apify API token, from Apify Console → Settings → API & Integrations).\n3. In the Apify node, edit the input: `sectores`, `paises`, `importeMin` (minimum value) and `maxResultados`. Add `adjudicatario` to follow one company.\n4. **Google Sheets**: select your credential and replace `YOUR_GOOGLE_SHEET_ID`.\n5. **Gmail**: select your credential and replace `YOUR_EMAIL_ADDRESS`.\n\nGoogle Sheets and Gmail are optional: delete the one you do not need.",
+        "height": 540,
+        "width": 520
+      },
+      "id": "07d07f30-1087-4f09-ac35-f373416cc438",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Cost and filters\n- You pay Apify per record returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.\n- `soloConAdjudicatario: true` keeps only awards that name the winning company.\n- Data: [Apindex on Apify](https://apify.com/apindex/public-tenders-contracts-api) · https://getapindex.com",
+        "height": 280,
+        "width": 460
+      },
+      "id": "7100082e-dfcc-49b0-ad8f-e46156e07e0a",
+      "name": "Cost and filters",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 8 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "9aeff03c-ce92-4529-aa35-82bced8e360b",
+      "name": "Every Monday 08:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "apifyApi",
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorId": "apindex~public-tenders-contracts-api",
+        "customBody": "={{ JSON.stringify({\n  tiposRegistro: [\"adjudicacion\"],\n  sectores: [\"tecnologia\"],\n  paises: [\"ES\", \"DE\", \"FR\"],\n  ultimosDias: 7,\n  importeMin: 100000,\n  soloConAdjudicatario: true,\n  orden: \"importe\",\n  maxResultados: 50\n}) }}",
+        "timeout": 300,
+        "memory": 1024,
+        "maxTotalChargeUsd": 1,
+        "build": ""
+      },
+      "id": "9e9fd273-c8a3-48c7-af6a-a97405baac9a",
+      "name": "Apify – contract awards (Apindex)",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        240,
+        580
+      ],
+      "credentials": {
+        "apifyApi": {
+          "id": "REPLACE_APIFY_CREDENTIAL_ID",
+          "name": "Apify API token (replace)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst clean = (rows) => rows.filter((r) => r && typeof r === 'object' && !r.error && Object.keys(r).length > 0);\n\n// One row per contract award, largest value first.\nconst rows = clean($input.all().map((i) => i.json)).map((r) => ({\n  award_id: r.id || '',\n  title: r.titulo || '',\n  contracting_authority: r.organismo || '',\n  winner: r.adjudicatario || '',\n  winner_country: r.adjudicatario_pais || '',\n  country: r.pais || '',\n  sector: r.sector || '',\n  award_value: r.importe ?? '',\n  currency: r.moneda || '',\n  award_date: r.f_adjudicacion || '',\n  published: r.f_publicacion || '',\n  bids_received: r.n_ofertas ?? '',\n  url: r.url || '',\n}));\nrows.sort((a, b) => (Number(b.award_value) || 0) - (Number(a.award_value) || 0));\nreturn rows.map((json) => ({ json }));"
+      },
+      "id": "81de7e6d-ac8b-4d78-a7fe-ca1530330384",
+      "name": "Format awards",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "9050846c-58e2-4eb5-aacd-8716ba88e9e1",
+      "name": "Google Sheets – append awards",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        480
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account (replace)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// One e-mail per week with the largest contract awards.\nconst rows = $input.all().map((i) => i.json).filter((r) => r && r.title);\nif (!rows.length) return [];\nconst shown = rows.slice(0, 25);\nconst items = shown.map((r) =>\n  '<li><a href=\"' + esc(r.url) + '\">' + esc(r.title) + '</a><br>Winner: ' + esc(r.winner || 'n/a') +\n  ' · ' + esc(r.contracting_authority) + (r.country ? ' (' + esc(r.country) + ')' : '') +\n  (r.award_value === '' ? '' : ' · ' + Number(r.award_value).toLocaleString('en-GB') + ' ' + esc(r.currency)) + '</li>');\nconst more = rows.length > shown.length ? '<p>…and ' + (rows.length - shown.length) + ' more in your Google Sheet.</p>' : '';\nconst today = new Date().toISOString().slice(0, 10);\nreturn [{ json: {\n  count: rows.length,\n  subject: rows.length + ' public contract award(s) in the last 7 days – ' + today,\n  html: '<p><strong>' + rows.length + ' public contract award(s)</strong> in the last 7 days matching your filters, largest first:</p><ol>' + items.join('') + '</ol>' + more +\n        '<p style=\"color:#777;font-size:12px\">Data: Apindex public tenders and contract awards on Apify.</p>',\n} }];"
+      },
+      "id": "5a76696a-edb7-45fc-a5ae-68b4784e0677",
+      "name": "Build weekly e-mail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL_ADDRESS",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "8f41b8cb-bf74-417e-a8b6-12b8e44be2ac",
+      "name": "Gmail – send summary",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        480
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account (replace)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every Monday 08:30": {
+      "main": [
+        [
+          {
+            "node": "Apify – contract awards (Apindex)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify – contract awards (Apindex)": {
+      "main": [
+        [
+          {
+            "node": "Format awards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format awards": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets – append awards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets – append awards": {
+      "main": [
+        [
+          {
+            "node": "Build weekly e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build weekly e-mail": {
+      "main": [
+        [
+          {
+            "node": "Gmail – send summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "apindex-n8n-awards-weekly"
+  }
+}

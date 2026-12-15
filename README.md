@@ -113,6 +113,15 @@ See [examples/EXAMPLES.md](examples/EXAMPLES.md): free previews, job postings in
 - Official MCP Registry: `com.getapindex/apindex`
 - Glama connector: https://glama.ai/mcp/connectors/com.getapindex/apindex
 
+## n8n workflow templates
+
+Ready-made n8n workflows that use the Apify node for n8n: [integrations/n8n](integrations/n8n/README.md).
+
+- New public tenders in your sector, every morning
+- New job postings, every morning
+- This week's official economic calendar, every Monday
+- Weekly public contract awards and winners
+
 ## License
 
 This README and the documentation in this repository are released under the [MIT License](LICENSE).

@@ -1,0 +1,238 @@
+{
+  "name": "Apindex: new job postings every morning (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## New job postings for your search, every morning\n\nEvery day at 08:00 this workflow runs the **Apindex – Job Postings API** actor on Apify in `nuevas` mode, which returns only the postings first seen in the last 24 hours, so a daily schedule brings no duplicates. It adds them to a Google Sheet and e-mails you one digest.\n\nJob postings come directly from employer career pages (Greenhouse, Lever, Ashby, Workable and similar).\n\n### Setup\n1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.\n2. Open the **Apify** node and select your **Apify API** credential (your own Apify API token, from Apify Console → Settings → API & Integrations).\n3. In the Apify node, edit the input: `titulos` (job titles to match), `paises` (e.g. `ES`, `DE`, `FR`), optionally `ciudades`, `remoto` or `empresas`, and `maxResultados`.\n4. **Google Sheets**: select your credential and replace `YOUR_GOOGLE_SHEET_ID`.\n5. **Gmail**: select your credential and replace `YOUR_EMAIL_ADDRESS`.\n\nGoogle Sheets and Gmail are optional: delete the one you do not need.",
+        "height": 560,
+        "width": 520
+      },
+      "id": "653048f6-c724-4b15-af3c-6d6d578e32ed",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Cost and filters\n- You pay Apify per job returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.\n- `ventanaHoras: 24` matches a daily schedule. For a weekly schedule use `168`.\n- For Spain only you can also use the actor `apindex~spain-jobs-api` (same inputs, without `paises`).\n- Data: [Apindex on Apify](https://apify.com/apindex/ofertas-empleo-espana-ue) · https://getapindex.com",
+        "height": 300,
+        "width": 460
+      },
+      "id": "a61cd435-72ad-4d02-ab0e-df57978b3384",
+      "name": "Cost and filters",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "584652fb-5354-43df-adeb-1b0f0b6f6c87",
+      "name": "Every morning 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "apifyApi",
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorId": "apindex~ofertas-empleo-espana-ue",
+        "customBody": "={{ JSON.stringify({\n  modo: \"nuevas\",\n  ventanaHoras: 24,\n  paises: [\"ES\"],\n  titulos: [\"data analyst\", \"analista de datos\"],\n  maxResultados: 50\n}) }}",
+        "timeout": 300,
+        "memory": 1024,
+        "maxTotalChargeUsd": 1,
+        "build": ""
+      },
+      "id": "f16fc0c2-1bbd-44ed-a5de-c2a2d09fc263",
+      "name": "Apify – new jobs (Apindex)",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        240,
+        600
+      ],
+      "credentials": {
+        "apifyApi": {
+          "id": "REPLACE_APIFY_CREDENTIAL_ID",
+          "name": "Apify API token (replace)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst clean = (rows) => rows.filter((r) => r && typeof r === 'object' && !r.error && Object.keys(r).length > 0);\n\n// One row per job posting.\nconst salaryText = (s) => {\n  if (!s) return '';\n  if (typeof s === 'string' || typeof s === 'number') return String(s);\n  const range = [s.min ?? s.salario_min, s.max ?? s.salario_max].filter((v) => v !== null && v !== undefined && v !== '').join(' - ');\n  return [range, s.moneda ?? s.currency ?? '', s.periodo ?? s.period ?? ''].filter(Boolean).join(' ');\n};\nconst seen = new Set();\nconst rows = [];\nfor (const r of clean($input.all().map((i) => i.json))) {\n  const key = r.id || r.url;\n  if (!key || seen.has(key)) continue;\n  seen.add(key);\n  rows.push({ json: {\n    job_id: r.id || '',\n    title: r.titulo || '',\n    company: r.empresa || '',\n    country: r.pais || '',\n    city: r.ciudad || '',\n    location: r.ubicacion_texto || '',\n    remote: r.remoto || '',\n    salary: salaryText(r.salario),\n    published: r.fecha_publicacion || '',\n    first_seen: r.visto_por_primera_vez || '',\n    source_ats: r.ats || '',\n    url: r.url || '',\n  } });\n}\nreturn rows;"
+      },
+      "id": "e0c77a64-0b18-4044-a4b6-6ac9f40433c8",
+      "name": "Format jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "347bacb0-85d5-4978-a102-aec6ce471dca",
+      "name": "Google Sheets – append jobs",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        500
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account (replace)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// One e-mail per morning with the new job postings.\nconst rows = $input.all().map((i) => i.json).filter((r) => r && r.title);\nif (!rows.length) return [];\nconst shown = rows.slice(0, 30);\nconst items = shown.map((r) =>\n  '<li><a href=\"' + esc(r.url) + '\">' + esc(r.title) + '</a> · ' + esc(r.company) +\n  (r.location ? ' · ' + esc(r.location) : '') + (r.salary ? ' · ' + esc(r.salary) : '') + '</li>');\nconst more = rows.length > shown.length ? '<p>…and ' + (rows.length - shown.length) + ' more in your Google Sheet.</p>' : '';\nconst today = new Date().toISOString().slice(0, 10);\nreturn [{ json: {\n  count: rows.length,\n  subject: rows.length + ' new job posting(s) – ' + today,\n  html: '<p><strong>' + rows.length + ' new job posting(s)</strong> matching your filters:</p><ul>' + items.join('') + '</ul>' + more +\n        '<p style=\"color:#777;font-size:12px\">Data: Apindex job postings on Apify, taken from employer career pages.</p>',\n} }];"
+      },
+      "id": "655582d1-ac5d-4f13-a93b-d097d1c558f1",
+      "name": "Build e-mail digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL_ADDRESS",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "9660e634-ad97-4108-ad57-5138427ce25c",
+      "name": "Gmail – send digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        500
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account (replace)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every morning 08:00": {
+      "main": [
+        [
+          {
+            "node": "Apify – new jobs (Apindex)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify – new jobs (Apindex)": {
+      "main": [
+        [
+          {
+            "node": "Format jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format jobs": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets – append jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets – append jobs": {
+      "main": [
+        [
+          {
+            "node": "Build e-mail digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build e-mail digest": {
+      "main": [
+        [
+          {
+            "node": "Gmail – send digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "apindex-n8n-jobs-morning"
+  }
+}
