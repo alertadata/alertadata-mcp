@@ -15,7 +15,7 @@ Job postings come directly from employer career pages (Greenhouse, Lever, Ashby,
 
 Google Sheets and Gmail are optional: delete the one you do not need.
 
-**Actor:** `apindex~ofertas-empleo-espana-ue`
+**Actor:** `alertadata~ofertas-empleo-espana-ue`
 
 ## Default actor input
 
@@ -32,8 +32,8 @@ JSON.stringify({
 ### Cost and filters
 - You pay Apify per job returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.
 - `ventanaHoras: 24` matches a daily schedule. For a weekly schedule use `168`.
-- For Spain only you can also use the actor `apindex~spain-jobs-api` (same inputs, without `paises`).
-- Data: [Alertadata on Apify](https://apify.com/apindex/ofertas-empleo-espana-ue) · https://alertadata.com
+- For Spain only you can also use the actor `alertadata~spain-jobs-api` (same inputs, without `paises`).
+- Data: [Alertadata on Apify](https://apify.com/alertadata/ofertas-empleo-espana-ue) · https://alertadata.com
 
 ## File
 

@@ -18,7 +18,7 @@
     },
     {
       "parameters": {
-        "content": "### Cost and filters\n- You pay Apify per record returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.\n- `soloConAdjudicatario: true` keeps only awards that name the winning company.\n- Data: [Alertadata on Apify](https://apify.com/apindex/public-tenders-contracts-api) · https://alertadata.com",
+        "content": "### Cost and filters\n- You pay Apify per record returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.\n- `soloConAdjudicatario: true` keeps only awards that name the winning company.\n- Data: [Alertadata on Apify](https://apify.com/alertadata/public-tenders-contracts-api) · https://alertadata.com",
         "height": 280,
         "width": 460
       },
@@ -56,7 +56,7 @@
         "authentication": "apifyApi",
         "resource": "Actors",
         "operation": "Run actor and get dataset",
-        "actorId": "apindex~public-tenders-contracts-api",
+        "actorId": "alertadata~public-tenders-contracts-api",
         "customBody": "={{ JSON.stringify({\n  tiposRegistro: [\"adjudicacion\"],\n  sectores: [\"tecnologia\"],\n  paises: [\"ES\", \"DE\", \"FR\"],\n  ultimosDias: 7,\n  importeMin: 100000,\n  soloConAdjudicatario: true,\n  orden: \"importe\",\n  maxResultados: 50\n}) }}",
         "timeout": 300,
         "memory": 1024,

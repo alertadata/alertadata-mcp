@@ -13,7 +13,7 @@ Every Monday at 08:30 this workflow runs the **Alertadata – Public Tenders & A
 
 Google Sheets and Gmail are optional: delete the one you do not need.
 
-**Actor:** `apindex~public-tenders-contracts-api`
+**Actor:** `alertadata~public-tenders-contracts-api`
 
 ## Default actor input
 
@@ -33,7 +33,7 @@ JSON.stringify({
 ### Cost and filters
 - You pay Apify per record returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.
 - `soloConAdjudicatario: true` keeps only awards that name the winning company.
-- Data: [Alertadata on Apify](https://apify.com/apindex/public-tenders-contracts-api) · https://alertadata.com
+- Data: [Alertadata on Apify](https://apify.com/alertadata/public-tenders-contracts-api) · https://alertadata.com
 
 ## File
 

@@ -13,7 +13,7 @@ Every Monday at 07:30 this workflow runs the **Alertadata – Economic Calendar 
 
 Google Sheets and Gmail are optional: delete the one you do not need.
 
-**Actor:** `apindex~official-economic-calendar-rates`
+**Actor:** `alertadata~official-economic-calendar-rates`
 
 ## Default actor input
 
@@ -33,7 +33,7 @@ JSON.stringify({
 ### Cost and other datasets
 - You pay Apify per record returned; the first 10 records of every run are free. `maxItems` (default 100) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.
 - The same actor also serves `policy_rates`, `central_bank_meetings`, `indicators`, `yield_curves` and `fx_reference`: change `dataset` to use them.
-- Data: [Alertadata on Apify](https://apify.com/apindex/official-economic-calendar-rates) · https://alertadata.com
+- Data: [Alertadata on Apify](https://apify.com/alertadata/official-economic-calendar-rates) · https://alertadata.com
 
 ## File
 
