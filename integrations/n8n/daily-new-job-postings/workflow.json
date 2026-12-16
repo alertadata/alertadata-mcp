@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## New job postings for your search, every morning\n\nEvery day at 08:00 this workflow runs the **Alertadata – Job Postings API** actor on Apify in `nuevas` mode, which returns only the postings first seen in the last 24 hours, so a daily schedule brings no duplicates. It adds them to a Google Sheet and e-mails you one digest.\n\nJob postings come directly from employer career pages (Greenhouse, Lever, Ashby, Workable and similar).\n\n### Setup\n1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.\n2. Open the **Apify** node and select your **Apify API** credential (your own Apify API token, from Apify Console → Settings → API & Integrations).\n3. In the Apify node, edit the input: `titulos` (job titles to match), `paises` (e.g. `ES`, `DE`, `FR`), optionally `ciudades`, `remoto` or `empresas`, and `maxResultados`.\n4. **Google Sheets**: select your credential and replace `YOUR_GOOGLE_SHEET_ID`.\n5. **Gmail**: select your credential and replace `YOUR_EMAIL_ADDRESS`.\n\nGoogle Sheets and Gmail are optional: delete the one you do not need.",
+        "content": "## New job postings for your search, every morning\n\nEvery day at 08:00 this workflow runs the **Alertadata – Job Postings API** actor on Apify in `nuevas` mode, which returns only the postings first seen in the last 24 hours, so a daily schedule brings no duplicates. It adds them to a Google Sheet and e-mails you one digest.\n\nJob postings come directly from employer career pages (Greenhouse, Lever, Ashby, Workable and similar).\n\n### Setup\n1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.\n2. Open the **Apify** node and select your **Apify API** credential (your own Apify API token, from Apify Console → Settings → API & Integrations).\n3. In the Apify node, edit the input: `paises` (e.g. `ES`, `DE`, `FR`), optionally `titulos` (job titles to match, e.g. `[\"data analyst\"]`), `ciudades`, `remoto` or `empresas`, and `maxResultados`.\n4. **Google Sheets**: select your credential and replace `YOUR_GOOGLE_SHEET_ID`.\n5. **Gmail**: select your credential and replace `YOUR_EMAIL_ADDRESS`.\n\nGoogle Sheets and Gmail are optional: delete the one you do not need.",
         "height": 560,
         "width": 520
       },
@@ -57,7 +57,7 @@
         "resource": "Actors",
         "operation": "Run actor and get dataset",
         "actorId": "alertadata~ofertas-empleo-espana-ue",
-        "customBody": "={{ JSON.stringify({\n  modo: \"nuevas\",\n  ventanaHoras: 24,\n  paises: [\"ES\"],\n  titulos: [\"data analyst\", \"analista de datos\"],\n  maxResultados: 50\n}) }}",
+        "customBody": "={{ JSON.stringify({\n  modo: \"nuevas\",\n  ventanaHoras: 24,\n  paises: [\"ES\"],\n  maxResultados: 50\n}) }}",
         "timeout": 300,
         "memory": 1024,
         "maxTotalChargeUsd": 1,

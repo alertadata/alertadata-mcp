@@ -9,7 +9,7 @@ Job postings come directly from employer career pages (Greenhouse, Lever, Ashby,
 ### Setup
 1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.
 2. Open the **Apify** node and select your **Apify API** credential (your own Apify API token, from Apify Console → Settings → API & Integrations).
-3. In the Apify node, edit the input: `titulos` (job titles to match), `paises` (e.g. `ES`, `DE`, `FR`), optionally `ciudades`, `remoto` or `empresas`, and `maxResultados`.
+3. In the Apify node, edit the input: `paises` (e.g. `ES`, `DE`, `FR`), optionally `titulos` (job titles to match, e.g. `["data analyst"]`), `ciudades`, `remoto` or `empresas`, and `maxResultados`.
 4. **Google Sheets**: select your credential and replace `YOUR_GOOGLE_SHEET_ID`.
 5. **Gmail**: select your credential and replace `YOUR_EMAIL_ADDRESS`.
 
@@ -24,7 +24,6 @@ JSON.stringify({
   modo: "nuevas",
   ventanaHoras: 24,
   paises: ["ES"],
-  titulos: ["data analyst", "analista de datos"],
   maxResultados: 50
 })
 ```
