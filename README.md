@@ -119,6 +119,7 @@ Ready-made n8n workflows that use the Apify node for n8n: [n8n-templates](n8n-te
 
 - New public tenders in your sector, every morning
 - New job postings, every morning
+- Newly registered companies for prospecting, every morning
 - This week's official economic calendar, every Monday
 - Weekly public contract awards and winners
 
