@@ -1,5 +1,7 @@
 # Alertadata MCP Server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-alertadata-alertadata-mcp-bff0f803/badge.svg)](https://www.tensorblock.co/mcp/servers/github-alertadata-alertadata-mcp-bff0f803)
+
 **Endpoint (remote, Streamable HTTP):** `https://alertadata.com/mcp`
 **Website:** https://alertadata.com/
 
