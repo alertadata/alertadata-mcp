@@ -1,0 +1,238 @@
+{
+  "name": "Alertadata: this week's official economic calendar every Monday (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## This week's official economic calendar, every Monday\n\nEvery Monday at 07:30 this workflow runs the **Alertadata – Economic Calendar API & Official Central Bank Rates** actor on Apify for the next 7 days, writes the scheduled releases and central bank events to a Google Sheet and e-mails you the week's agenda grouped by day.\n\n### Setup\n1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.\n2. Open the **Apify** node and select your **Apify API** credential (your own Apify API token, from Apify Console → Settings → API & Integrations).\n3. In the Apify node, edit the input: `countries` (e.g. `EA`, `US`, `GB`, `JP`), `importance` (`high`, `medium`, `low`) and `timezone` (e.g. `Europe/Madrid`, `America/New_York`).\n4. **Google Sheets**: select your credential and replace `YOUR_GOOGLE_SHEET_ID`.\n5. **Gmail**: select your credential and replace `YOUR_EMAIL_ADDRESS`.\n\nGoogle Sheets and Gmail are optional: delete the one you do not need.",
+        "height": 540,
+        "width": 520
+      },
+      "id": "83333a23-d0a9-4a36-acb6-7dcf5c3f0a73",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Cost and other datasets\n- You pay Apify per record returned; the first 10 records of every run are free. `maxItems` (default 100) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.\n- The same actor also serves `policy_rates`, `central_bank_meetings`, `indicators`, `yield_curves` and `fx_reference`: change `dataset` to use them.\n- Data: [Alertadata on Apify](https://apify.com/alertadata/official-economic-calendar-rates) · https://alertadata.com",
+        "height": 300,
+        "width": 460
+      },
+      "id": "e1a3d25b-1192-4757-abd6-a71c87b23c95",
+      "name": "Cost and other datasets",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 7 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "d85564ca-88e1-498d-af0f-2f5cef4035b4",
+      "name": "Every Monday 07:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "apifyApi",
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorId": "alertadata~official-economic-calendar-rates",
+        "customBody": "={{ JSON.stringify({\n  dataset: \"calendar\",\n  countries: [\"EA\", \"US\", \"GB\"],\n  importance: [\"high\"],\n  dateFrom: $now.toFormat(\"yyyy-MM-dd\"),\n  dateTo: $now.plus({ days: 6 }).toFormat(\"yyyy-MM-dd\"),\n  timezone: \"Europe/Madrid\",\n  fieldLanguage: \"en\",\n  maxItems: 100\n}) }}",
+        "timeout": 300,
+        "memory": 1024,
+        "maxTotalChargeUsd": 1,
+        "build": ""
+      },
+      "id": "20ff4a27-9e44-44a6-a3b8-4d577835a484",
+      "name": "Apify – economic calendar (Alertadata)",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        240,
+        580
+      ],
+      "credentials": {
+        "apifyApi": {
+          "id": "REPLACE_APIFY_CREDENTIAL_ID",
+          "name": "Apify API token (replace)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst clean = (rows) => rows.filter((r) => r && typeof r === 'object' && !r.error && Object.keys(r).length > 0);\n\n// One row per scheduled release or central bank event, sorted by date and time.\nconst rows = clean($input.all().map((i) => i.json)).map((r) => ({\n  date: r.local_date || r.date_utc || '',\n  local_time: r.requested_timezone_time || r.local_time || '',\n  time_utc: r.time_utc || '',\n  country: r.country || '',\n  publisher: r.publisher || '',\n  event: r.name || r.event || '',\n  category: r.category || '',\n  importance: r.importance || '',\n  reference_period: r.reference_period || '',\n  status: r.status || '',\n  source_url: r.source_url || '',\n}));\nrows.sort((a, b) => (a.date + ' ' + (a.local_time || a.time_utc)).localeCompare(b.date + ' ' + (b.local_time || b.time_utc)));\nreturn rows.map((json) => ({ json }));"
+      },
+      "id": "a3e910a9-d9c6-4838-aa31-f54023313aa7",
+      "name": "Format calendar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "93b57bd8-3201-4dd8-a58a-3a7b89b99708",
+      "name": "Google Sheets – append week",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        480
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account (replace)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// One e-mail on Monday with the week's agenda.\nconst rows = $input.all().map((i) => i.json).filter((r) => r && r.event);\nif (!rows.length) return [];\nconst byDay = new Map();\nfor (const r of rows) {\n  if (!byDay.has(r.date)) byDay.set(r.date, []);\n  byDay.get(r.date).push(r);\n}\nconst parts = [];\nfor (const [day, list] of byDay) {\n  parts.push('<p><strong>' + esc(day) + '</strong></p><ul>' + list.map((r) =>\n    '<li>' + esc(r.local_time || r.time_utc || '') + ' · ' + esc(r.country) + ' · ' +\n    (r.source_url ? '<a href=\"' + esc(r.source_url) + '\">' + esc(r.event) + '</a>' : esc(r.event)) +\n    (r.reference_period ? ' (' + esc(r.reference_period) + ')' : '') + '</li>').join('') + '</ul>');\n}\nconst monday = new Date().toISOString().slice(0, 10);\nreturn [{ json: {\n  count: rows.length,\n  subject: 'This week: ' + rows.length + ' official economic release(s) – week of ' + monday,\n  html: '<p><strong>' + rows.length + ' scheduled official release(s) and central bank event(s)</strong> this week (local times as set in the Apify node):</p>' + parts.join('') +\n        '<p style=\"color:#777;font-size:12px\">Data: Alertadata official economic calendar on Apify.</p>',\n} }];"
+      },
+      "id": "b98d84b7-65fa-438f-a64c-9cb999e241fd",
+      "name": "Build weekly agenda e-mail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL_ADDRESS",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "0e84f95d-11fd-48a1-a362-30263fa93e75",
+      "name": "Gmail – send agenda",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        480
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account (replace)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every Monday 07:30": {
+      "main": [
+        [
+          {
+            "node": "Apify – economic calendar (Alertadata)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify – economic calendar (Alertadata)": {
+      "main": [
+        [
+          {
+            "node": "Format calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format calendar": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets – append week",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets – append week": {
+      "main": [
+        [
+          {
+            "node": "Build weekly agenda e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build weekly agenda e-mail": {
+      "main": [
+        [
+          {
+            "node": "Gmail – send agenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "alertadata-n8n-calendar-week"
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "name": "Alertadata: new public tenders in your sector every morning (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## New public tenders in your sector, every morning\n\nEvery day at 08:00 this workflow runs the **Alertadata – Public Tenders & Awards API** actor on Apify, keeps the tenders first detected since yesterday in your sector and countries, adds them to a Google Sheet and e-mails you one digest.\n\n### Setup\n1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.\n2. Open the **Apify** node and select your **Apify API** credential (your own Apify API token, from Apify Console → Settings → API & Integrations).\n3. In the Apify node, edit the input: `sectores` (e.g. `tecnologia`, `construccion_ingenieria`, `salud`, `energia_agua`), `paises` (e.g. `ES`, `DE`, `FR`), optionally `texto` (keywords that must all appear, e.g. `solar panels`) and `maxResultados`.\n4. **Google Sheets**: select your credential and replace `YOUR_GOOGLE_SHEET_ID`.\n5. **Gmail**: select your credential and replace `YOUR_EMAIL_ADDRESS`.\n\nGoogle Sheets and Gmail are optional: delete the one you do not need.",
+        "height": 520,
+        "width": 520
+      },
+      "id": "dddb6807-246f-4cd1-aebe-ed6a99a49e21",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Cost and filters\n- You pay Apify per record returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.\n- `detectadosDesde` is set to yesterday, so each morning brings the tenders first detected since then.\n- Use `texto` to filter by keyword, or `cpv` instead of `sectores` to filter by CPV code prefix (e.g. `72` for IT services).\n- Data: [Alertadata on Apify](https://apify.com/alertadata/public-tenders-contracts-api) · https://alertadata.com",
+        "height": 300,
+        "width": 460
+      },
+      "id": "e8f327cd-da1b-4b31-a456-4bb3cc4045cb",
+      "name": "Cost and filters",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "c13d8640-51aa-4460-a399-9c5a3da03f0e",
+      "name": "Every morning 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "apifyApi",
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorId": "alertadata~public-tenders-contracts-api",
+        "customBody": "={{ JSON.stringify({\n  tiposRegistro: [\"licitacion\"],\n  sectores: [\"tecnologia\"],\n  paises: [\"ES\"],\n  soloPlazoAbierto: true,\n  detectadosDesde: $now.minus({ days: 1 }).toFormat(\"yyyy-MM-dd\"),\n  orden: \"detectados\",\n  maxResultados: 50\n}) }}",
+        "timeout": 300,
+        "memory": 1024,
+        "maxTotalChargeUsd": 1,
+        "build": ""
+      },
+      "id": "17fc968f-4d41-4e3d-a8cf-b758be8f0883",
+      "name": "Apify – new tenders (Alertadata)",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        240,
+        560
+      ],
+      "credentials": {
+        "apifyApi": {
+          "id": "REPLACE_APIFY_CREDENTIAL_ID",
+          "name": "Apify API token (replace)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst clean = (rows) => rows.filter((r) => r && typeof r === 'object' && !r.error && Object.keys(r).length > 0);\n\n// One row per tender, with English column names for the spreadsheet.\nconst seen = new Set();\nconst rows = [];\nfor (const r of clean($input.all().map((i) => i.json))) {\n  const key = r.id || r.url || r.titulo;\n  if (!key || seen.has(key)) continue;\n  seen.add(key);\n  rows.push({ json: {\n    tender_id: r.id || '',\n    title: r.titulo || '',\n    contracting_authority: r.organismo || '',\n    country: r.pais || '',\n    region: r.region || '',\n    sector: r.sector || '',\n    cpv: Array.isArray(r.cpv) ? r.cpv.join(', ') : (r.cpv || ''),\n    estimated_value: r.importe ?? '',\n    currency: r.moneda || '',\n    published: r.f_publicacion || '',\n    submission_deadline: r.f_limite || '',\n    status: r.estado || '',\n    first_detected: r.visto_por_primera_vez || '',\n    url: r.url || '',\n  } });\n}\nreturn rows;"
+      },
+      "id": "92506132-ab0c-47db-a316-626fadc4c44c",
+      "name": "Format tenders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "4aeec9b0-a28d-44cf-a925-7d1f1682a875",
+      "name": "Google Sheets – append tenders",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        460
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account (replace)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// One e-mail per morning with the new tenders (soonest deadline first).\nconst rows = $input.all().map((i) => i.json).filter((r) => r && r.title);\nif (!rows.length) return [];\nrows.sort((a, b) => String(a.submission_deadline || '9999').localeCompare(String(b.submission_deadline || '9999')));\nconst shown = rows.slice(0, 25);\nconst money = (r) => (r.estimated_value === '' ? '' : ' · ' + Number(r.estimated_value).toLocaleString('en-GB') + ' ' + esc(r.currency));\nconst items = shown.map((r) =>\n  '<li><a href=\"' + esc(r.url) + '\">' + esc(r.title) + '</a><br>' +\n  esc(r.contracting_authority) + (r.country ? ' (' + esc(r.country) + ')' : '') + money(r) +\n  (r.submission_deadline ? ' · deadline ' + esc(String(r.submission_deadline).slice(0, 10)) : '') + '</li>');\nconst more = rows.length > shown.length ? '<p>…and ' + (rows.length - shown.length) + ' more in your Google Sheet.</p>' : '';\nconst today = new Date().toISOString().slice(0, 10);\nreturn [{ json: {\n  count: rows.length,\n  subject: rows.length + ' new public tender(s) for your sector – ' + today,\n  html: '<p><strong>' + rows.length + ' new public tender(s)</strong> matching your filters:</p><ol>' + items.join('') + '</ol>' + more +\n        '<p style=\"color:#777;font-size:12px\">Data: Alertadata public tenders on Apify.</p>',\n} }];"
+      },
+      "id": "cd0718ec-411d-4220-a037-20f80d8c882a",
+      "name": "Build e-mail digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL_ADDRESS",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "51c876e9-c60d-48d9-a8ac-d65ee0c3aaff",
+      "name": "Gmail – send digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        460
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account (replace)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every morning 08:00": {
+      "main": [
+        [
+          {
+            "node": "Apify – new tenders (Alertadata)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify – new tenders (Alertadata)": {
+      "main": [
+        [
+          {
+            "node": "Format tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format tenders": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets – append tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets – append tenders": {
+      "main": [
+        [
+          {
+            "node": "Build e-mail digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build e-mail digest": {
+      "main": [
+        [
+          {
+            "node": "Gmail – send digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "alertadata-n8n-tenders-morning"
+  }
+}

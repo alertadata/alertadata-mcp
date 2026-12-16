@@ -1,0 +1,238 @@
+{
+  "name": "Alertadata: newly registered companies for prospecting, every morning (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Newly registered companies for prospecting, every morning\n\nEvery day at 08:00 this workflow runs the **Alertadata Company Registry API: New Firms & Changes (EU/UK/US)** actor on Apify and keeps the companies registered in the countries and business activity you choose and first detected since yesterday. It adds them to a Google Sheet, one row per company, ready for prospecting, and e-mails you one digest.\n\n### Setup\n1. Install the Apify node: **Settings → Community nodes → Install →** `@apify/n8n-nodes-apify`.\n2. Open the **Apify** node and select your **Apify API** credential (your own Apify API token, from Apify Console → Settings → API & Integrations).\n3. In the Apify node, edit the input: `paises` (e.g. `FR`, `GB`, `NO`, `FI`), `actividad` (activity code prefix such as `62` for IT, or words such as `software` or `restaurant`), optionally `zonas` (e.g. `Lyon`) and `maxResultados`.\n4. **Google Sheets**: select your credential and replace `YOUR_GOOGLE_SHEET_ID`.\n5. **Gmail**: select your credential and replace `YOUR_EMAIL_ADDRESS`.\n\nGoogle Sheets and Gmail are optional: delete the one you do not need.",
+        "height": 520,
+        "width": 520
+      },
+      "id": "f08866dd-41d4-42ad-9b89-d4a61e901d81",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Cost and filters\n- You pay Apify per record returned; the first 10 records of every run are free. `maxResultados` (default 50) caps each run, and **Max total charge (USD)** in the Apify node adds a safety limit.\n- `tiposEvento: [\"alta\"]` keeps new registrations, and `detectadosDesde` is set to yesterday, so each morning brings the companies first detected since then.\n- Only company records are returned, never personal data.\n- Data: [Alertadata on Apify](https://apify.com/alertadata/company-registry-changes-api) · https://alertadata.com",
+        "height": 300,
+        "width": 460
+      },
+      "id": "224e50ca-1f05-43ca-941b-6fc48c72d916",
+      "name": "Cost and filters",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "b7c498a3-ae29-40df-a101-a40ff9744b77",
+      "name": "Every morning 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "apifyApi",
+        "resource": "Actors",
+        "operation": "Run actor and get dataset",
+        "actorId": "alertadata~company-registry-changes-api",
+        "customBody": "={{ JSON.stringify({\n  paises: [\"FR\"],\n  tiposEvento: [\"alta\"],\n  detectadosDesde: $now.minus({ days: 1 }).toFormat(\"yyyy-MM-dd\"),\n  orden: \"detectados\",\n  maxResultados: 50\n}) }}",
+        "timeout": 300,
+        "memory": 1024,
+        "maxTotalChargeUsd": 1,
+        "build": ""
+      },
+      "id": "6fd03edc-4669-4f17-b732-5c00d257962e",
+      "name": "Apify – new companies (Alertadata)",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        240,
+        560
+      ],
+      "credentials": {
+        "apifyApi": {
+          "id": "REPLACE_APIFY_CREDENTIAL_ID",
+          "name": "Apify API token (replace)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const clean = (rows) => rows.filter((r) => r && typeof r === 'object' && !r.error && Object.keys(r).length > 0);\n\n// One row per newly registered company, with English column names for the prospecting sheet.\nconst seen = new Set();\nconst rows = [];\nfor (const r of clean($input.all().map((i) => i.json))) {\n  const key = r.id || ((r.pais || '') + ':' + (r.numero_registro || r.nombre));\n  if (!key || seen.has(key)) continue;\n  seen.add(key);\n  const registered = (Array.isArray(r.eventos) ? (r.eventos.find((e) => e && e.tipo === 'alta') || {}).fecha : '') || r.f_constitucion || r.f_evento || '';\n  rows.push({ json: {\n    company_id: r.id || '',\n    company_name: r.nombre || '',\n    registration_number: r.numero_registro || '',\n    country: r.pais || '',\n    legal_form: r.forma_juridica || '',\n    activity_code: r.actividad_codigo || '',\n    activity: r.actividad || '',\n    address: r.direccion || '',\n    postcode: r.codigo_postal || '',\n    city: r.municipio || '',\n    region: r.region || '',\n    registered: registered,\n    status: r.estado || '',\n    first_detected: r.primera_vista || '',\n    registry_url: r.fuente_url_ficha || r.fuente_url_anuncio || r.url || '',\n    source: r.fuente || '',\n  } });\n}\nreturn rows;"
+      },
+      "id": "b7fc4266-ea95-4f41-8006-85bb2e584fd3",
+      "name": "Format companies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "ed2d09cc-1286-467e-a49f-b9eac88722fc",
+      "name": "Google Sheets – append companies",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        460
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account (replace)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// One e-mail per morning with the newly registered companies.\nconst rows = $input.all().map((i) => i.json).filter((r) => r && r.company_name);\nif (!rows.length) return [];\nconst shown = rows.slice(0, 25);\nconst items = shown.map((r) =>\n  '<li>' + (r.registry_url ? '<a href=\"' + esc(r.registry_url) + '\">' + esc(r.company_name) + '</a>' : esc(r.company_name)) + '<br>' +\n  [r.legal_form, r.activity, [r.city, r.country].filter(Boolean).join(', '), r.registered ? 'registered ' + String(r.registered).slice(0, 10) : ''].filter(Boolean).map(esc).join(' · ') + '</li>');\nconst more = rows.length > shown.length ? '<p>…and ' + (rows.length - shown.length) + ' more in your Google Sheet.</p>' : '';\nconst today = new Date().toISOString().slice(0, 10);\nreturn [{ json: {\n  count: rows.length,\n  subject: rows.length + ' newly registered company(ies) for prospecting – ' + today,\n  html: '<p><strong>' + rows.length + ' newly registered company(ies)</strong> matching your filters:</p><ol>' + items.join('') + '</ol>' + more +\n        '<p style=\"color:#777;font-size:12px\">Data: Alertadata company registries on Apify.</p>',\n} }];"
+      },
+      "id": "c8ee59ef-62fc-4cbf-99bc-ddb63dba609b",
+      "name": "Build e-mail digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL_ADDRESS",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "7414fcec-3367-42a6-a0a7-4abd57dfa73f",
+      "name": "Gmail – send digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        460
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail account (replace)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every morning 08:00": {
+      "main": [
+        [
+          {
+            "node": "Apify – new companies (Alertadata)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify – new companies (Alertadata)": {
+      "main": [
+        [
+          {
+            "node": "Format companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format companies": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets – append companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets – append companies": {
+      "main": [
+        [
+          {
+            "node": "Build e-mail digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build e-mail digest": {
+      "main": [
+        [
+          {
+            "node": "Gmail – send digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "alertadata-n8n-new-companies-morning"
+  }
+}

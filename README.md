@@ -115,7 +115,7 @@ See [examples/EXAMPLES.md](examples/EXAMPLES.md): free previews, job postings in
 
 ## n8n workflow templates
 
-Ready-made n8n workflows that use the Apify node for n8n: [integrations/n8n](integrations/n8n/README.md).
+Ready-made n8n workflows that use the Apify node for n8n: [n8n-templates](n8n-templates/README.md) (also in [integrations/n8n](integrations/n8n/README.md)).
 
 - New public tenders in your sector, every morning
 - New job postings, every morning
