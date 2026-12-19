@@ -1,0 +1,387 @@
+{
+  "name": "Alertadata – Daily New Job Postings Alert (Google Sheets + Slack)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": false,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "url": "https://api.apify.com/v2/acts/alertadata~ofertas-empleo-espana-ue/run-sync-get-dataset-items?token=YOUR_APIFY_API_TOKEN&format=json&clean=true&memory=1024&timeout=300",
+        "serializeUrl": false,
+        "method": "post",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "qs": [],
+        "bodyType": "raw",
+        "parseResponse": true,
+        "authUser": "",
+        "authPass": "",
+        "timeout": "300",
+        "shareCookies": false,
+        "ca": "",
+        "rejectUnauthorized": true,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "gzip": true,
+        "useMtls": false,
+        "contentType": "application/json",
+        "data": "{\"modo\":\"nuevas\",\"ventanaHoras\":24,\"paises\":[\"ES\"],\"titulos\":[],\"maxResultados\":50}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Fetch new job postings (Alertadata Apify API)"
+        },
+        "restore": {
+          "expect": {
+            "method": {
+              "mode": "chose",
+              "label": "POST"
+            },
+            "headers": {
+              "mode": "chose",
+              "items": [
+                null,
+                null
+              ]
+            },
+            "qs": {
+              "mode": "chose"
+            },
+            "bodyType": {
+              "label": "Raw"
+            },
+            "contentType": {
+              "label": "JSON (application/json)"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "handleErrors",
+            "type": "boolean",
+            "label": "Evaluate all states as errors (except for 2xx and 3xx )",
+            "required": true
+          },
+          {
+            "name": "useNewZLibDeCompress",
+            "type": "boolean",
+            "label": "Use new ZLib decompress method",
+            "required": false
+          }
+        ],
+        "expect": [
+          {
+            "name": "url",
+            "type": "url",
+            "label": "URL",
+            "required": true
+          },
+          {
+            "name": "serializeUrl",
+            "type": "boolean",
+            "label": "Serialize URL",
+            "required": true
+          },
+          {
+            "name": "method",
+            "type": "select",
+            "label": "Method",
+            "required": true
+          },
+          {
+            "name": "headers",
+            "type": "array",
+            "label": "Headers"
+          },
+          {
+            "name": "qs",
+            "type": "array",
+            "label": "Query String"
+          },
+          {
+            "name": "bodyType",
+            "type": "select",
+            "label": "Body type"
+          },
+          {
+            "name": "parseResponse",
+            "type": "boolean",
+            "label": "Parse response",
+            "required": true
+          },
+          {
+            "name": "timeout",
+            "type": "uinteger",
+            "label": "Timeout"
+          },
+          {
+            "name": "contentType",
+            "type": "select",
+            "label": "Content type"
+          },
+          {
+            "name": "data",
+            "type": "buffer",
+            "label": "Request content"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Iterate job postings"
+        },
+        "restore": {},
+        "expect": [
+          {
+            "name": "array",
+            "type": "array",
+            "label": "Array",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Save to Sheets & notify Slack"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 4,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "filter": {
+                "name": "Only valid records",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.id}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "insertDataOption": "INSERT_ROWS",
+                "valueInputOption": "USER_ENTERED",
+                "includesHeaders": true,
+                "spreadsheetId": "YOUR_GOOGLE_SHEET_ID",
+                "sheetId": "Jobs",
+                "values": {
+                  "0": "{{2.id}}",
+                  "1": "{{2.titulo}}",
+                  "2": "{{2.empresa}}",
+                  "3": "{{2.pais}}",
+                  "4": "{{2.ciudad}}",
+                  "5": "{{2.remoto}}",
+                  "6": "{{2.departamento}}",
+                  "7": "{{2.nivel_experiencia}}",
+                  "8": "{{2.jornada}}",
+                  "9": "{{2.tipo_contrato}}",
+                  "10": "{{2.fecha_publicacion}}",
+                  "11": "{{2.visto_por_primera_vez}}",
+                  "12": "{{2.url}}",
+                  "13": "{{2.ats}}"
+                }
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": -150,
+                  "name": "Append job posting to Google Sheets"
+                },
+                "restore": {
+                  "expect": {
+                    "mode": {
+                      "label": "Select from the list"
+                    },
+                    "valueInputOption": {
+                      "label": "User entered"
+                    },
+                    "insertDataOption": {
+                      "label": "Insert rows"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:google",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 5,
+              "module": "util:TextAggregator",
+              "version": 1,
+              "parameters": {
+                "rowSeparator": "\n",
+                "feeder": 2
+              },
+              "filter": {
+                "name": "Only valid records",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.id}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "value": "• <{{2.url}}|{{2.titulo}}> — *{{2.empresa}}* ({{2.ciudad}}, {{2.pais}} · {{2.remoto}})"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 150,
+                  "name": "Build Slack job digest"
+                },
+                "restore": {
+                  "parameters": {
+                    "rowSeparator": {
+                      "label": "New row"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "rowSeparator",
+                    "type": "select",
+                    "label": "Row separator",
+                    "required": false
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "value",
+                    "type": "text",
+                    "label": "Text",
+                    "required": false
+                  }
+                ]
+              }
+            },
+            {
+              "id": 6,
+              "module": "slack:ActionPostMessage",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "filter": {
+                "name": "Only post when there are results",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.text}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "channelType": "public",
+                "channel": "YOUR_SLACK_CHANNEL_ID",
+                "text": "*Alertadata – New Job Postings ({{formatDate(now; \"YYYY-MM-DD\")}})*\n\n{{5.text}}\n\n_Need managed custom alerts by role, country or company? https://alertadata.com/custom-alerts?ref=make_",
+                "mrkdwn": true,
+                "unfurl_links": false,
+                "unfurl_media": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 150,
+                  "name": "Post daily job digest to Slack"
+                },
+                "restore": {
+                  "expect": {
+                    "channelType": {
+                      "label": "Public channel"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:slack",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "Europe/Madrid"
+  }
+}

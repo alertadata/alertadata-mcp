@@ -1,0 +1,393 @@
+{
+  "name": "Alertadata – Daily Company Registry Changes (Google Sheets + Email)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": false,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "url": "https://api.apify.com/v2/acts/alertadata~company-registry-changes-api/run-sync-get-dataset-items?token=YOUR_APIFY_API_TOKEN&format=json&clean=true&memory=1024&timeout=300",
+        "serializeUrl": false,
+        "method": "post",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "qs": [],
+        "bodyType": "raw",
+        "parseResponse": true,
+        "authUser": "",
+        "authPass": "",
+        "timeout": "300",
+        "shareCookies": false,
+        "ca": "",
+        "rejectUnauthorized": true,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "gzip": true,
+        "useMtls": false,
+        "contentType": "application/json",
+        "data": "{\"paises\":[\"FR\"],\"tiposEvento\":[\"alta\"],\"detectadosDesde\":\"{{formatDate(addDays(now; -1); \"YYYY-MM-DD\")}}\",\"orden\":\"detectados\",\"maxResultados\":50}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Fetch company registry changes (Alertadata Apify API)"
+        },
+        "restore": {
+          "expect": {
+            "method": {
+              "mode": "chose",
+              "label": "POST"
+            },
+            "headers": {
+              "mode": "chose",
+              "items": [
+                null,
+                null
+              ]
+            },
+            "qs": {
+              "mode": "chose"
+            },
+            "bodyType": {
+              "label": "Raw"
+            },
+            "contentType": {
+              "label": "JSON (application/json)"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "handleErrors",
+            "type": "boolean",
+            "label": "Evaluate all states as errors (except for 2xx and 3xx )",
+            "required": true
+          },
+          {
+            "name": "useNewZLibDeCompress",
+            "type": "boolean",
+            "label": "Use new ZLib decompress method",
+            "required": false
+          }
+        ],
+        "expect": [
+          {
+            "name": "url",
+            "type": "url",
+            "label": "URL",
+            "required": true
+          },
+          {
+            "name": "serializeUrl",
+            "type": "boolean",
+            "label": "Serialize URL",
+            "required": true
+          },
+          {
+            "name": "method",
+            "type": "select",
+            "label": "Method",
+            "required": true
+          },
+          {
+            "name": "headers",
+            "type": "array",
+            "label": "Headers"
+          },
+          {
+            "name": "qs",
+            "type": "array",
+            "label": "Query String"
+          },
+          {
+            "name": "bodyType",
+            "type": "select",
+            "label": "Body type"
+          },
+          {
+            "name": "parseResponse",
+            "type": "boolean",
+            "label": "Parse response",
+            "required": true
+          },
+          {
+            "name": "timeout",
+            "type": "uinteger",
+            "label": "Timeout"
+          },
+          {
+            "name": "contentType",
+            "type": "select",
+            "label": "Content type"
+          },
+          {
+            "name": "data",
+            "type": "buffer",
+            "label": "Request content"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Iterate company records"
+        },
+        "restore": {},
+        "expect": [
+          {
+            "name": "array",
+            "type": "array",
+            "label": "Array",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Save to Sheets & send digest"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 4,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "filter": {
+                "name": "Only valid records",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.id}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "insertDataOption": "INSERT_ROWS",
+                "valueInputOption": "USER_ENTERED",
+                "includesHeaders": true,
+                "spreadsheetId": "YOUR_GOOGLE_SHEET_ID",
+                "sheetId": "Companies",
+                "values": {
+                  "0": "{{2.id}}",
+                  "1": "{{2.nombre}}",
+                  "2": "{{2.numero_registro}}",
+                  "3": "{{2.pais}}",
+                  "4": "{{2.forma_juridica}}",
+                  "5": "{{2.actividad_codigo}}",
+                  "6": "{{2.actividad}}",
+                  "7": "{{2.tipo_evento}}",
+                  "8": "{{2.f_evento}}",
+                  "9": "{{2.f_constitucion}}",
+                  "10": "{{2.municipio}}",
+                  "11": "{{2.codigo_postal}}",
+                  "12": "{{2.capital}}",
+                  "13": "{{2.moneda}}",
+                  "14": "{{2.estado}}",
+                  "15": "{{2.fuente_url_ficha}}",
+                  "16": "{{2.fuente}}"
+                }
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": -150,
+                  "name": "Append company to Google Sheets"
+                },
+                "restore": {
+                  "expect": {
+                    "mode": {
+                      "label": "Select from the list"
+                    },
+                    "valueInputOption": {
+                      "label": "User entered"
+                    },
+                    "insertDataOption": {
+                      "label": "Insert rows"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:google",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 5,
+              "module": "util:TextAggregator",
+              "version": 1,
+              "parameters": {
+                "rowSeparator": "\n",
+                "feeder": 2
+              },
+              "filter": {
+                "name": "Only valid records",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.id}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "value": "<li><a href=\"{{2.fuente_url_ficha}}\"><strong>{{2.nombre}}</strong></a> ({{2.numero_registro}})<br>{{2.forma_juridica}} · {{2.actividad}} · {{2.municipio}}, {{2.pais}} · Event: {{2.tipo_evento}} ({{2.f_evento}})</li>"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 150,
+                  "name": "Build HTML company list"
+                },
+                "restore": {
+                  "parameters": {
+                    "rowSeparator": {
+                      "label": "New row"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "rowSeparator",
+                    "type": "select",
+                    "label": "Row separator",
+                    "required": false
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "value",
+                    "type": "text",
+                    "label": "Text",
+                    "required": false
+                  }
+                ]
+              }
+            },
+            {
+              "id": 6,
+              "module": "email:ActionSendEmail",
+              "version": 5,
+              "parameters": {
+                "account": null
+              },
+              "filter": {
+                "name": "Only send when there are results",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.text}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "to": [
+                  "YOUR_EMAIL_ADDRESS"
+                ],
+                "subject": "Alertadata – Daily Company Registry Changes ({{formatDate(now; \"YYYY-MM-DD\")}})",
+                "contentType": "html",
+                "html": "<h2>New company registry events detected since yesterday</h2><ul>{{5.text}}</ul><p style=\"font-size:12px;color:#666;\">Data by <a href=\"https://alertadata.com/?ref=make\">Alertadata</a>. Want managed custom alerts on company filings? <a href=\"https://alertadata.com/custom-alerts?ref=make\">Request a custom alert</a>.</p>",
+                "attachments": [],
+                "cc": [],
+                "bcc": []
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 150,
+                  "name": "Send daily company registry digest"
+                },
+                "restore": {
+                  "expect": {
+                    "contentType": {
+                      "label": "HTML"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "account",
+                    "type": "account:email",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "Europe/Madrid"
+  }
+}

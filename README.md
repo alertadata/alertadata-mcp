@@ -123,6 +123,14 @@ Ready-made n8n workflows that use the Apify node for n8n: [n8n-templates](n8n-te
 - This week's official economic calendar, every Monday
 - Weekly public contract awards and winners
 
+## Make scenario templates
+
+Ready-to-import Make blueprints (`blueprint.json`) using the Alertadata Apify API: [make-templates](make-templates/README.md).
+
+- Daily public tenders by sector or keyword (Google Sheets + Email)
+- Daily new job postings by country or role (Google Sheets + Slack)
+- Daily company registry changes (Google Sheets + Email)
+
 ## Custom alerts
 
 Need a custom alert on this data? Request it here → https://alertadata.com/custom-alerts?ref=github
