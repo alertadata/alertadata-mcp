@@ -111,7 +111,7 @@ See [examples/EXAMPLES.md](examples/EXAMPLES.md): free previews, job postings in
 - Apify: https://apify.com/alertadata
 - Gumroad (downloadable files): https://alertadata.gumroad.com
 - Official MCP Registry: `com.alertadata/alertadata`
-- Glama connector: https://glama.ai/mcp/connectors/com.getapindex/apindex
+- Glama connector: https://glama.ai/mcp/connectors/com.alertadata/alertadata
 
 ## n8n workflow templates
 
