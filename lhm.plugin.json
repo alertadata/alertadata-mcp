@@ -2,7 +2,7 @@
   "cloudEndpoint": "https://alertadata.com/mcp",
   "description": "Remote MCP server for job postings from employer career pages, public tenders and contract awards, and official economic calendar and rates.",
   "homepage": "https://alertadata.com/",
-  "identifier": "apindex-mcp",
+  "identifier": "alertadata-mcp",
   "name": "Alertadata: job postings, public tenders and official economic calendar",
   "prompts": [],
   "resources": [],
