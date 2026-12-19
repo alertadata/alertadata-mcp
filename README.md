@@ -140,3 +140,9 @@ Need a custom alert on this data? Request it here → https://alertadata.com/cus
 ## License
 
 This README and the documentation in this repository are released under the [MIT License](LICENSE).
+
+## Try it on Glama
+
+[![alertadata/alertadata-mcp MCP server](https://glama.ai/mcp/servers/alertadata/alertadata-mcp/badges/score.svg)](https://glama.ai/mcp/servers/alertadata/alertadata-mcp)
+
+On the [Glama listing](https://glama.ai/mcp/servers/alertadata/alertadata-mcp) you can read the tool list, check the server score and test it online with the MCP Inspector before adding it to your client.
