@@ -11,6 +11,12 @@ Alertadata is a remote [Model Context Protocol](https://modelcontextprotocol.io/
 
 Nothing to install: point your MCP client at the URL above.
 
+## Try the data in Google Colab (free, no install)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/alertadata/alertadata-mcp/blob/main/notebooks/alertadata_public_tenders_permits_quickstart.ipynb)
+
+One-click notebook: load the live free sample of public tenders and building permits, filter by country or city and export to CSV/Excel. No sign-up, no API key. ([notebook source](notebooks/alertadata_public_tenders_permits_quickstart.ipynb))
+
 ## Add it to your client
 
 ### Cursor, VS Code and other clients that read `mcp.json`
