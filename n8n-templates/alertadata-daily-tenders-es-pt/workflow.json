@@ -1,0 +1,207 @@
+{
+  "name": "Alertadata: licitaciones públicas nuevas de España y Portugal cada mañana (Telegram o correo)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Licitaciones públicas nuevas de España y Portugal, cada mañana\n\nCada día a las 08:00 (Europe/Madrid) este flujo consulta la **API de licitaciones de Alertadata** en Apify, se queda con las licitaciones de España y Portugal detectadas desde ayer, filtra por tus palabras clave y te envía un resumen por **Telegram** o **correo**.\n\n### Puesta en marcha\n1. Nodo **Alertadata – licitaciones ES/PT**: crea una credencial *Header Auth* con nombre `Authorization` y valor `Bearer TU_TOKEN_DE_APIFY` (Apify Console → Settings → API & Integrations).\n2. Nodo **Tus palabras clave**: edita `palabrasClave` (p. ej. `obra, limpieza, software`). Vacío = todas.\n3. Activa **Telegram** (pon tu credencial y `TU_CHAT_ID`) o **Correo** (pon tu credencial y `TU_CORREO`). Ambos vienen desactivados.\n4. Ejecuta una vez para probar y activa el flujo.\n\nSerie completa diaria: https://alertadata.com/es/licitaciones-espana-portugal?ref=n8n\nPaquete de datos (9,90 USD): https://alertadata.gumroad.com/l/espana-portugal-licitaciones-borme?ref=n8n\nAyuda: soporte@alertadata.com",
+        "height": 560,
+        "width": 560
+      },
+      "id": "80fde538-1475-4b6c-8d15-02c745c3e129",
+      "name": "Léeme",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "75867c05-2058-4384-8729-01128704fafc",
+      "name": "Cada mañana 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"palabrasClave\": \"obra, limpieza, software\",\n  \"maxEnResumen\": 20\n}",
+        "options": {}
+      },
+      "id": "724f6843-3741-477b-9449-f32e06e81726",
+      "name": "Tus palabras clave",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/alertadata~public-tenders-contracts-api/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tiposRegistro: ['licitacion'], paises: ['ES', 'PT'], soloPlazoAbierto: true, detectadosDesde: $now.minus({ days: 1 }).toFormat('yyyy-MM-dd'), orden: 'detectados', maxResultados: 50 }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "acc3f162-856e-4302-80fb-f5af132fae58",
+      "name": "Alertadata – licitaciones ES/PT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        520
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_CREDENTIAL_ID",
+          "name": "Apify token (pon el tuyo)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cfg = $('Tus palabras clave').first().json;\nconst kws = String(cfg.palabrasClave || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);\nconst seen = new Set(); const out = [];\nfor (const i of $('Alertadata – licitaciones ES/PT').all()) {\n  const r = i.json; if (!r || r.error) continue;\n  const key = r.id || r.url || r.titulo; if (!key || seen.has(key)) continue; seen.add(key);\n  const txt = [r.titulo, r.organismo, r.sector, r.region].join(' ').toLowerCase();\n  if (kws.length && !kws.some(k => txt.includes(k))) continue;\n  out.push(r);\n}\nconst esc = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nconst max = Number(cfg.maxEnResumen) || 20;\nconst lines = out.slice(0, max).map(r => '• <b>' + esc(r.titulo) + '</b>\\n' + esc(r.organismo) + ' (' + esc(r.pais) + ')' + (r.importe ? ' · ' + esc(r.importe) + ' ' + esc(r.moneda || '') : '') + (r.f_limite ? ' · plazo ' + esc(r.f_limite) : '') + (r.url ? '\\n<a href=\"' + esc(r.url) + '\">Ver licitación</a>' : ''));\nconst head = '<b>Licitaciones nuevas España y Portugal: ' + out.length + '</b>';\nconst foot = '\\n\\nSerie completa: https://alertadata.com/es/licitaciones-espana-portugal?ref=n8n';\nconst texto = out.length ? head + '\\n\\n' + lines.join('\\n\\n') + (out.length > max ? '\\n\\n…y ' + (out.length - max) + ' más.' : '') + foot : head + '\\nHoy no hay licitaciones nuevas con tus palabras clave.' + foot;\nreturn [{ json: { total: out.length, texto, html: texto.replace(/\\n/g, '<br>') } }];"
+      },
+      "id": "ffe1aea6-94c5-456f-bdec-c47ff03d32ba",
+      "name": "Filtrar y resumir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "TU_CHAT_ID",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "8f27008b-95f1-49bd-92e2-85924cb9824f",
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        420
+      ],
+      "disabled": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_CREDENTIAL_ID",
+          "name": "Telegram (pon el tuyo)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "TU_CORREO",
+        "subject": "={{ 'Licitaciones nuevas España y Portugal: ' + $json.total }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f7e99f5d-f302-4133-b4f2-103c098a80ad",
+      "name": "Correo",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        620
+      ],
+      "disabled": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_CREDENTIAL_ID",
+          "name": "Gmail (pon el tuyo)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Cada mañana 08:00": {
+      "main": [
+        [
+          {
+            "node": "Tus palabras clave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tus palabras clave": {
+      "main": [
+        [
+          {
+            "node": "Alertadata – licitaciones ES/PT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alertadata – licitaciones ES/PT": {
+      "main": [
+        [
+          {
+            "node": "Filtrar y resumir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar y resumir": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
