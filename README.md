@@ -146,6 +146,10 @@ Need a custom alert on this data? Request it here → https://alertadata.com/cus
 
 ¿Necesitas un aviso a medida con estos datos? Pídelo aquí → https://alertadata.com/es/avisos-a-medida?ref=github
 
+## Feedback
+
+Found this server useful? A star on GitHub or a short issue on what you use it for helps other analysts find it. If you need an extra field, country or source, let us know at soporte@alertadata.com.
+
 ## License
 
 This README and the documentation in this repository are released under the [MIT License](LICENSE).
