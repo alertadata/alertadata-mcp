@@ -1,7 +1,10 @@
 # Alertadata MCP Server
 
+> **Alertadata** — Direct-from-source public tenders, employer job postings, building permits, company records & official economic calendar: **53 unique products** (**44** live APIs on Apify · **31** daily CSV/JSON packages on Gumroad · **1,575,507** daily indexed records).
+> **[Website](https://alertadata.com/?ref=github)** · **[Datasets](https://alertadata.com/datasets?ref=github)** · **[AI Agents & MCP](https://alertadata.com/agents?ref=github)** · Support: `soporte@alertadata.com`
+
 **Endpoint (remote, Streamable HTTP):** `https://alertadata.com/mcp`
-**Website:** https://alertadata.com/
+**Website:** https://alertadata.com/?ref=github
 
 Alertadata is a remote [Model Context Protocol](https://modelcontextprotocol.io/) server for structured public data:
 
