@@ -1,7 +1,24 @@
 # Alertadata MCP Server
 
-> **Alertadata** — Direct-from-source public tenders, employer job postings, building permits, company records & official economic calendar: **53 unique products** (**44** live APIs on Apify · **31** daily CSV/JSON packages on Gumroad · **1,575,507** daily indexed records).
-> **[Website](https://alertadata.com/?ref=github)** · **[Catalog](https://alertadata.com/catalog)** · **[Free Samples](https://alertadata.com/samples)** · **[Datasets](https://alertadata.com/datasets?ref=github)** · **[AI Agents & MCP](https://alertadata.com/agents?ref=github)** · Support: `soporte@alertadata.com`
+<!-- alertadata-conversion-start -->
+> **Explore & Download Full Daily Data on Alertadata**
+> - **Interactive live explorer:** [Search public tenders, grants & new companies in your browser](https://alertadata.com/explorer/?ref=github)
+> - **Free updated samples:** [Download fresh CSV/JSON samples](https://alertadata.com/samples?ref=github)
+> - **Full catalog (53 unique products):** [44 live APIs & 31 daily CSV/JSON packs](https://alertadata.com/catalog?ref=github) · [AI Agents & MCP](https://alertadata.com/agents?ref=github)
+> - **Launch offer:** **50% off** with code `LAUNCH50` until 16 March 2027 on standard Gumroad full data packs (excludes Apify API plans and the $9.90 Spain & Portugal starter pack).
+<!-- alertadata-conversion-end -->
+
+<!-- alertadata-quickstart-start -->
+### 10-line quickstart (call the remote MCP endpoint)
+```bash
+# List all 13 Alertadata MCP tools over JSON-RPC 2.0 (no install needed)
+curl -sS https://alertadata.com/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | head -c 500
+# Interactive explorer: https://alertadata.com/explorer/?ref=github
+# Full catalog & docs:  https://alertadata.com/catalog?ref=github
+```
+<!-- alertadata-quickstart-end -->
 
 **Endpoint (remote, Streamable HTTP):** `https://alertadata.com/mcp`
 **Website:** https://alertadata.com/?ref=github
